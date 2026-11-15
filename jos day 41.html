@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Belajar Bahasa Jepang</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h1, h2 { color: #333; text-align: center; }
+        
+        /* MENU UTAMA (DAY 1 - 70) */
+        #menu-view { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 800px; }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; width: 100%; margin-top: 20px; }
+        .day-btn { padding: 15px 5px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; text-align: center; color: white; transition: 0.2s; }
+        .day-active { background-color: #3498db; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .day-active:hover { background-color: #2980b9; transform: translateY(-2px); }
+        .day-locked { background-color: #bdc3c7; cursor: not-allowed; }
+
+        /* FLASHCARD VIEW */
+        #flashcard-view { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .status { margin-bottom: 15px; font-size: 15px; color: #666; font-weight: bold; }
+        
+        .card-container { perspective: 1000px; width: 350px; height: 220px; margin-bottom: 16px; cursor: pointer; }
+        .card { width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; position: relative; border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .card.is-flipped { transform: rotateY(180deg); }
+        
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+        
+        /* DEPAN (KANJI / TEKS UTAMA) */
+        .card-front { background-color: white; color: #2c3e50; border: 2px solid #e0e0e0; font-size: 40px; font-weight: bold; }
+        
+        /* BELAKANG (BACAAN & ARTI) */
+        .card-back { background-color: #4CAF50; color: white; transform: rotateY(180deg); flex-direction: column; justify-content: center; gap: 12px; position: relative; }
+        .bacaan-wrapper { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .bacaan-jepang { font-size: 30px; font-weight: bold; color: #fff59d; }
+        .arti-indo { font-size: 19px; line-height: 1.4; }
+        
+        /* TOMBOL SPEAKER KECIL DI KARTU */
+        .btn-speak { background: rgba(255, 255, 255, 0.2); border: none; border-radius: 50%; width: 32px; height: 32px; padding: 0; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: none; color: white; }
+        .btn-speak:hover { background: rgba(255, 255, 255, 0.35); }
+
+        /* KONTROL AUTO PLAY MINIMALIS */
+        .autoplay-controls { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; background: white; padding: 5px 10px; border-radius: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); border: 1px solid #e0e0e0; }
+        .btn-play { background-color: #9b59b6; padding: 5px 12px; font-size: 12px; border-radius: 14px; box-shadow: none; min-width: 72px; }
+        .btn-play.playing { background-color: #e67e22; }
+        .speed-select { padding: 3px 6px; font-size: 12px; font-weight: 600; border-radius: 12px; border: 1px solid #ddd; color: #555; background: #f9f9f9; cursor: pointer; outline: none; }
+
+        /* KONTROL UTAMA */
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        button { padding: 12px 20px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; color: white; transition: opacity 0.2s, background-color 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        button:hover { opacity: 0.9; }
+        
+        .btn-back { background-color: #7f8c8d; }
+        .btn-belum { background-color: #e74c3c; }
+        .btn-ingat { background-color: #2ecc71; }
+        .btn-menu { background-color: #34495e; margin-bottom: 15px; padding: 8px 16px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <!-- TAMPILAN MENU -->
+    <div id="menu-view">
+        <h1>Pilih Sesi Belajar</h1>
+        <p>Target: 70 Hari</p>
+        <div class="grid-container" id="day-grid"></div>
+    </div>
+
+    <!-- TAMPILAN FLASHCARD -->
+    <div id="flashcard-view">
+        <button class="btn-menu" onclick="backToMenu()">☰ Kembali ke Menu</button>
+        <h2 id="current-day-title" style="margin: 5px 0;">Day X</h2>
+        <div class="status" id="status-text">Memuat...</div>
+
+        <div class="card-container" onclick="manualFlip()">
+            <div class="card" id="flashcard">
+                <div class="card-face card-front" id="card-front"></div>
+                <div class="card-face card-back" id="card-back"></div>
+            </div>
+        </div>
+
+        <!-- KONTROL AUTO PLAY MINIMALIS -->
+        <div class="autoplay-controls" id="autoplay-panel">
+            <button class="btn-play" id="btn-play" onclick="toggleAutoPlay()">▶ Play</button>
+            <select class="speed-select" id="speed-select" onchange="changeSpeed()" title="Kecepatan Auto Play">
+                <option value="3200">0.75x</option>
+                <option value="2200" selected>1x</option>
+                <option value="1400">1.5x</option>
+            </select>
+        </div>
+
+        <div class="controls" id="controls">
+            <button class="btn-back" onclick="goBack()">⟲ Back</button>
+            <button class="btn-belum" onclick="markBelum()">Belum ✖</button>
+            <button class="btn-ingat" onclick="markIngat()">Ingat ✔</button>
+        </div>
+    </div>
+
+    <script>
+        // DATA KOTOBA LENGKAP DAY 1 - DAY 41
+        const kotobaData = {
+            1: [
+                {ja: "熱（ねつ）", id: "panas (benda), demam"}, {ja: "咳（せき）", id: "batuk"},
+                {ja: "鼻水（はなみず）", id: "ingus"}, {ja: "頭痛（ずつう）", id: "sakit kepala"},
+                {ja: "腹痛（ふくつう）", id: "sakit perut"}, {ja: "吐き気（はきけ）", id: "mual, ingin muntah"},
+                {ja: "体調（たいちょう）", id: "kondisi badan (kesehatan)"}, {ja: "症状（しょうじょう）", id: "gejala (penyakit)"},
+                {ja: "病気（びょうき）", id: "sakit; penyakit"}, {ja: "風邪（かぜ）", id: "flu; pilek; masuk angin"},
+                {ja: "怪我（けが）", id: "cedera, luka"}, {ja: "疲れ（つかれ）", id: "kelelahan, rasa lelah"},
+                {ja: "診察（しんさつ）", id: "pemeriksaan medis"}, {ja: "検査（けんさ）", id: "pemeriksaan (barang, alat, badan)"},
+                {ja: "治療（ちりょう）", id: "pengobatan"}, {ja: "入院（にゅういん）", id: "masuk rumah sakit"},
+                {ja: "退院（たいいん）", id: "keluar rumah sakit"}, {ja: "薬（くすり）", id: "obat"},
+                {ja: "注射（ちゅうしゃ）", id: "suntikan"}, {ja: "看病（かんびょう）", id: "merawat orang sakit"},
+                {ja: "予防（よぼう）", id: "pencegahan"}, {ja: "治ります（なおります）", id: "sembuh"},
+                {ja: "診ます（みます）", id: "mengecek (kesehatan)"}, {ja: "冷やします（ひやします）", id: "mendinginkan"},
+                {ja: "冷えます（ひえます）", id: "menjadi dingin"}, {ja: "倒れます（たおれます）", id: "roboh ; pingsan"},
+                {ja: "健康（けんこう）", id: "sehat"}, {ja: "病院（びょういん）", id: "rumah sakit"},
+                {ja: "医者（いしゃ）", id: "dokter"}
+            ],
+            2: [
+                {ja: "起きます（おきます）", id: "bangun, terjadi"}, {ja: "寝ます（ねます）", id: "tidur"},
+                {ja: "履きます（はきます）", id: "memakai (celana, sepatu)"}, {ja: "寝坊（ねぼう）", id: "bangun kesiangan"},
+                {ja: "準備（じゅんび）", id: "persiapan"}, {ja: "歯磨き（はみがき）", id: "menggosok gigi"},
+                {ja: "化粧（けしょう）", id: "berdandan ; make up"}, {ja: "掃除（そうじ）", id: "bersih-bersih"},
+                {ja: "洗濯（せんたく）", id: "mencuci pakaian"}, {ja: "帰宅（きたく）", id: "pulang ke rumah"},
+                {ja: "出発（しゅっぱつ）", id: "berangkat"}, {ja: "到着（とうちゃく）", id: "tiba"},
+                {ja: "生活（せいかつ）", id: "kehidupan sehari-hari"}, {ja: "今晩（こんばん）", id: "malam ini"},
+                {ja: "夕方（ゆうがた）", id: "sore; senja"}, {ja: "晩（ばん）", id: "malam"},
+                {ja: "夜中（よなか）", id: "tengah malam"}, {ja: "週末（しゅうまつ）", id: "akhir pekan"},
+                {ja: "次（つぎ）", id: "berikutnya"}, {ja: "布団（ふとん）", id: "kasur"},
+                {ja: "枕（まくら）", id: "bantal"}, {ja: "鍵（かぎ）", id: "kunci"},
+                {ja: "歯ブラシ（はぶらし）", id: "sikat gigi"}, {ja: "服（ふく）", id: "pakaian"},
+                {ja: "靴（くつ）", id: "sepatu"}, {ja: "眼鏡（めがね）", id: "kacamata"},
+                {ja: "腕時計（うでどけい）", id: "jam tangan"}, {ja: "洗濯物（せんたくもの）", id: "cucian (pakaian)"}
+            ],
+            3: [
+                {ja: "卵（たまご）", id: "telur"}, {ja: "米（こめ）", id: "beras"},
+                {ja: "塩（しお）", id: "garam"}, {ja: "砂糖（さとう）", id: "gula pasir"},
+                {ja: "油（あぶら）", id: "minyak"}, {ja: "野菜（やさい）", id: "sayur"},
+                {ja: "果物（くだもの）", id: "buah"}, {ja: "牛乳（ぎゅうにゅう）", id: "susu sapi"},
+                {ja: "弁当（べんとう）", id: "bekal"}, {ja: "お菓子（おかし）", id: "snack, jajan"},
+                {ja: "酒（さけ）", id: "sake"}, {ja: "氷（こおり）", id: "es batu"},
+                {ja: "お湯（おゆ）", id: "air panas"}, {ja: "粉（こな）", id: "bubuk; tepung"},
+                {ja: "缶（かん）", id: "kaleng"}, {ja: "瓶（びん）", id: "botol kaca"},
+                {ja: "包丁（ほうちょう）", id: "pisau dapur"}, {ja: "フライパン", id: "penggorengan"},
+                {ja: "冷蔵庫（れいぞうこ）", id: "kulkas"}, {ja: "冷凍庫（れいとうこ）", id: "freezer"},
+                {ja: "電子レンジ（でんしれんじ）", id: "microwave"}, {ja: "食器（しょっき）", id: "peralatan makan"},
+                {ja: "晩ご飯（ばんごはん）", id: "makan malam (sehari-hari)"}, {ja: "定食（ていしょく）", id: "makanan satu set"},
+                {ja: "キャベツ", id: "kol, kubis"}, {ja: "調味料（ちょうみりょう）", id: "bumbu, rempah"},
+                {ja: "唐辛子（とうがらし）", id: "cabai"}, {ja: "納豆（なっとう）", id: "nattou"}
+            ],
+            4: [
+                {ja: "値段（ねだん）", id: "harga"}, {ja: "お釣り（おつり）", id: "kembalian"},
+                {ja: "小銭（こぜに）", id: "uang receh"}, {ja: "お札（おさつ）", id: "uang kertas"},
+                {ja: "給料（きゅうりょう）", id: "gaji"}, {ja: "時給（じきゅう）", id: "gaji per jam"},
+                {ja: "商品（しょうひん）", id: "barang dagangan"}, {ja: "割引（わりびき）", id: "diskon"},
+                {ja: "無料（むりょう）", id: "gratis"}, {ja: "バーゲンセール", id: "obral; sale"},
+                {ja: "ブランド", id: "brand, merk"}, {ja: "得（とく）", id: "keuntungan"},
+                {ja: "家賃（やちん）", id: "biaya sewa rumah"}, {ja: "交通費（こうつうひ）", id: "biaya transportasi"},
+                {ja: "電気代（でんきだい）", id: "tagihan listrik"}, {ja: "税金（ぜいきん）", id: "pajak"},
+                {ja: "袋（ふくろ）", id: "kantong (plastik, kertas, dll)"}, {ja: "払います（はらいます）", id: "membayar"},
+                {ja: "返します（かえします）", id: "mengembalikan (ke pemilik)"}, {ja: "選びます（えらびます）", id: "memilih"},
+                {ja: "探します（さがします）", id: "mencari yang diinginkan (pekerjaan, barang, rumah)"}, {ja: "比べます（くらべます）", id: "membandingkan"},
+                {ja: "決めます（きめます）", id: "memutuskan, menentukan"}, {ja: "並びます（ならびます）", id: "berjajar, berbaris"},
+                {ja: "包みます（つつみます）", id: "membungkus"}, {ja: "渡します（わたします）", id: "menyerahkan"},
+                {ja: "足ります（たります）", id: "cukup; mencukupi"}, {ja: "貯めます（ためます）", id: "menabung, mengumpulkan"}
+            ],
+            5: [
+                {ja: "上司（じょうし）", id: "atasan (di tempat kerja)"}, {ja: "部下（ぶか）", id: "bawahan"},
+                {ja: "同僚（どうりょう）", id: "rekan kerja"}, {ja: "社員（しゃいん）", id: "pegawai (anggota perusahaan)"},
+                {ja: "受付（うけつけ）", id: "meja resepsionis"}, {ja: "通勤（つうきん）", id: "pulang pergi kerja, perjalanan ke tempat kerja"},
+                {ja: "遅刻（ちこく）", id: "terlambat"}, {ja: "早退（そうたい）", id: "pulang lebih awal"},
+                {ja: "残業（ざんぎょう）", id: "lembur"}, {ja: "休憩（きゅうけい）", id: "istirahat"},
+                {ja: "交代（こうたい）", id: "pergantian orang (giliran)"}, {ja: "作業（さぎょう）", id: "pekerjaan (hal yang dilakukan)"},
+                {ja: "協力（きょうりょく）", id: "kerja sama"}, {ja: "担当（たんとう）", id: "bertanggung jawab, yang bertugas menangani"},
+                {ja: "責任（せきにん）", id: "tanggung jawab"}, {ja: "報告（ほうこく）", id: "laporan"},
+                {ja: "確認（かくにん）", id: "pengecekan; memastikan"}, {ja: "指示（しじ）", id: "arahan; instruksi"},
+                {ja: "記入（きにゅう）", id: "mengisi dengan tulisan"}, {ja: "書類（しょるい）", id: "dokumen (sertifikat, surat pernyataan, dll)"},
+                {ja: "名刺（めいし）", id: "kartu nama"}, {ja: "印鑑（いんかん）", id: "stempel, cap"},
+                {ja: "資格（しかく）", id: "sertifikat kualifikasi"}, {ja: "免許（めんきょ）", id: "surat izin, sertifikat izin"},
+                {ja: "就職（しゅうしょく）", id: "mendapat pekerjaan"}, {ja: "面接（めんせつ）", id: "wawancara kerja; interview"},
+                {ja: "契約（けいやく）", id: "kontrak, perjanjian"}, {ja: "規則（きそく）", id: "peraturan"},
+                {ja: "成功（せいこう）", id: "berhasil, sukses"}
+            ],
+            6: [
+                {ja: "天気予報（てんきよほう）", id: "ramalan cuaca"}, {ja: "晴れ（はれ）", id: "cuaca cerah"},
+                {ja: "曇り（くもり）", id: "cuaca berawan"}, {ja: "大雨（おおあめ）", id: "hujan lebat"},
+                {ja: "大雪（おおゆき）", id: "salju lebat"}, {ja: "台風（たいふう）", id: "badai, angin topan"},
+                {ja: "気候（きこう）", id: "iklim"}, {ja: "湿気（しっけ）", id: "kelembapan; udara lembap"},
+                {ja: "空（そら）", id: "langit"}, {ja: "太陽（たいよう）", id: "matahari"},
+                {ja: "空気（くうき）", id: "udara"}, {ja: "地震（じしん）", id: "gempa bumi"},
+                {ja: "海岸（かいがん）", id: "pantai"}, {ja: "波（なみ）", id: "ombak ; gelombang"},
+                {ja: "島（しま）", id: "pulau"}, {ja: "湖（みずうみ）", id: "danau"},
+                {ja: "森（もり）", id: "hutan (lebat, luas)"}, {ja: "林（はやし）", id: "hutan kecil (kumpulan pohon)"},
+                {ja: "草（くさ）", id: "rumput"}, {ja: "葉（は）", id: "daun"},
+                {ja: "枝（えだ）", id: "ranting pohon"}, {ja: "桜（さくら）", id: "bunga sakura"},
+                {ja: "紅葉（こうよう）", id: "daun pohon musim gugur"}, {ja: "植物（しょくぶつ）", id: "tanaman"},
+                {ja: "動物（どうぶつ）", id: "binatang"}, {ja: "虫（むし）", id: "serangga"},
+                {ja: "自然（しぜん）", id: "alam, alami"}, {ja: "景色（けしき）", id: "pemandangan"}
+            ],
+            7: [
+                {ja: "授業（じゅぎょう）", id: "pelajaran"}, {ja: "科目（かもく）", id: "mata pelajaran"},
+                {ja: "数学（すうがく）", id: "matematika"}, {ja: "歴史（れきし）", id: "sejarah"},
+                {ja: "英語（えいご）", id: "bahasa Inggris"}, {ja: "宿題（しゅくだい）", id: "PR"},
+                {ja: "予習（よしゅう）", id: "belajar persiapan"}, {ja: "復習（ふくしゅう）", id: "belajar ulang"},
+                {ja: "練習（れんしゅう）", id: "latihan"}, {ja: "暗記（あんき）", id: "menghafal di luar kepala"},
+                {ja: "作文（さくぶん）", id: "karangan"}, {ja: "試験（しけん）", id: "ujian"},
+                {ja: "合格（ごうかく）", id: "lulus"}, {ja: "不合格（ふごうかく）", id: "tidak lulus"},
+                {ja: "答え（こたえ）", id: "jawaban"}, {ja: "質問（しつもん）", id: "pertanyaan"},
+                {ja: "出席（しゅっせき）", id: "hadir (di acara, rapat, atau pelajaran)"}, {ja: "欠席（けっせき）", id: "tidak hadir, absen"},
+                {ja: "教科書（きょうかしょ）", id: "buku pelajaran"}, {ja: "辞書（じしょ）", id: "kamus"},
+                {ja: "黒板（こくばん）", id: "papan tulis (hitam)"}, {ja: "地図（ちず）", id: "peta"},
+                {ja: "単語（たんご）", id: "kosakata"}, {ja: "漢字（かんじ）", id: "kanji"},
+                {ja: "字（じ）", id: "huruf, tulisan"}, {ja: "言葉（ことば）", id: "kata"},
+                {ja: "知識（ちしき）", id: "pengetahuan"}, {ja: "専門（せんもん）", id: "kejuruan, ahli, jurusan"}
+            ],
+            8: [
+                {ja: "都市（とし）", id: "kota"}, {ja: "郊外（こうがい）", id: "daerah pinggiran kota"},
+                {ja: "住所（じゅうしょ）", id: "alamat"}, {ja: "駅前（えきまえ）", id: "depan stasiun"},
+                {ja: "歩道（ほどう）", id: "jalan untuk pejalan kaki"}, {ja: "高速道路（こうそくどうろ）", id: "jalan tol"},
+                {ja: "橋（はし）", id: "jembatan"}, {ja: "停留所（ていりゅうじょ）", id: "halte"},
+                {ja: "空港（くうこう）", id: "bandara"}, {ja: "港（みなと）", id: "pelabuhan"},
+                {ja: "郵便局（ゆうびんきょく）", id: "kantor pos"}, {ja: "図書館（としょかん）", id: "perpustakaan"},
+                {ja: "市役所（しやくしょ）", id: "kantor kota"}, {ja: "交番（こうばん）", id: "pos polisi, kantor polisi"},
+                {ja: "薬局（やっきょく）", id: "apotek"}, {ja: "寺（てら）", id: "kuil buddha"},
+                {ja: "神社（じんじゃ）", id: "kuil shinto"}, {ja: "教会（きょうかい）", id: "gereja"},
+                {ja: "美術館（びじゅつかん）", id: "museum"}, {ja: "体育館（たいいくかん）", id: "gedung olahraga"},
+                {ja: "動物園（どうぶつえん）", id: "kebun binatang"}, {ja: "遊園地（ゆうえんち）", id: "taman bermain"},
+                {ja: "喫茶店（きっさてん）", id: "kafe"}, {ja: "食堂（しょくどう）", id: "kantin, tempat makan"},
+                {ja: "旅館（りょかん）", id: "penginapan"}, {ja: "窓口（まどぐち）", id: "loket"},
+                {ja: "案内所（あんないじょ）", id: "meja informasi"}, {ja: "非常口（ひじょうぐち）", id: "pintu darurat"}
+            ],
+            9: [
+                {ja: "警察官（けいさつかん）", id: "polisi"}, {ja: "看護師（かんごし）", id: "perawat"},
+                {ja: "歯医者（はいしゃ）", id: "dokter gigi"}, {ja: "駅員（えきいん）", id: "pegawai stasiun"},
+                {ja: "運転手（うんてんしゅ）", id: "supir"}, {ja: "銀行員（ぎんこういん）", id: "pegawai bank"},
+                {ja: "公務員（こうむいん）", id: "PNS"}, {ja: "教師（きょうし）", id: "guru"},
+                {ja: "校長（こうちょう）", id: "kepala sekolah"}, {ja: "担任（たんにん）", id: "wali kelas"},
+                {ja: "生徒（せいと）", id: "murid"}, {ja: "同級生（どうきゅうせい）", id: "teman satu angkatan"},
+                {ja: "留学生（りゅうがくせい）", id: "pelajar asing"}, {ja: "記者（きしゃ）", id: "wartawan, jurnalis"},
+                {ja: "画家（がか）", id: "pelukis"}, {ja: "選手（せんしゅ）", id: "atlet"},
+                {ja: "主婦（しゅふ）", id: "ibu rumah tangga"}, {ja: "両親（りょうしん）", id: "kedua orang tua"},
+                {ja: "祖父（そふ）", id: "kakek"}, {ja: "祖母（そぼ）", id: "nenek"},
+                {ja: "孫（まご）", id: "cucu"}, {ja: "妻（つま）", id: "istri"},
+                {ja: "親友（しんゆう）", id: "teman baik, sahabat"}, {ja: "観光客（かんこうきゃく）", id: "turis"},
+                {ja: "乗客（じょうきゃく）", id: "penumpang"}, {ja: "お年寄り（おとしより）", id: "lansia"},
+                {ja: "若者（わかもの）", id: "anak muda"}, {ja: "泥棒（どろぼう）", id: "pencuri"},
+                {ja: "相談（そうだん）", id: "konsultasi, meminta saran"}
+            ],
+            10: [
+                {ja: "部屋（へや）", id: "kamar"}, {ja: "台所（だいどころ）", id: "dapur"},
+                {ja: "寝室（しんしつ）", id: "kamar tidur"}, {ja: "廊下（ろうか）", id: "koridor, lorong"},
+                {ja: "玄関（げんかん）", id: "pintu depan"}, {ja: "お風呂場（おふろば）", id: "kamar mandi"},
+                {ja: "お手洗い（おてあらい）", id: "toilet"}, {ja: "洗面所（せんめんじょ）", id: "tempat cuci muka"},
+                {ja: "壁（かべ）", id: "dinding, tembok"}, {ja: "床（ゆか）", id: "lantai"},
+                {ja: "天井（てんじょう）", id: "langit-langit, plafon"}, {ja: "屋根（やね）", id: "atap"},
+                {ja: "窓（まど）", id: "jendela"}, {ja: "畳（たたみ）", id: "tatami"},
+                {ja: "門（もん）", id: "gerbang"}, {ja: "庭（にわ）", id: "halaman"},
+                {ja: "車庫（しゃこ）", id: "garasi"}, {ja: "屋上（おくじょう）", id: "rooftop (bagian paling atas)"},
+                {ja: "家具（かぐ）", id: "perabotan rumah, furnitur"}, {ja: "棚（たな）", id: "rak"},
+                {ja: "本棚（ほんだな）", id: "rak buku"}, {ja: "机（つくえ）", id: "meja"},
+                {ja: "引き出し（ひきだし）", id: "laci"}, {ja: "鏡（かがみ）", id: "cermin"},
+                {ja: "電気（でんき）", id: "listrik"}, {ja: "洗濯機（せんたくき）", id: "mesin cuci"},
+                {ja: "掃除機（そうじき）", id: "penyedot debu (vacuum cleaner)"}, {ja: "冷房（れいぼう）", id: "pendingin ruangan, AC"},
+                {ja: "暖房（だんぼう）", id: "penghangat ruangan"}
+            ],
+            11: [
+                {ja: "挨拶（あいさつ）", id: "salam"}, {ja: "お辞儀（おじぎ）", id: "membungkuk hormat"},
+                {ja: "握手（あくしゅ）", id: "berjabat tangan"}, {ja: "紹介（しょうかい）", id: "memperkenalkan"},
+                {ja: "招待（しょうたい）", id: "mengundang"}, {ja: "訪問（ほうもん）", id: "kunjungan"},
+                {ja: "連絡（れんらく）", id: "kontak, menghubungi"}, {ja: "返事（へんじ）", id: "merespon, membalas pesan"},
+                {ja: "伝言（でんごん）", id: "titipan pesan (lisan)"}, {ja: "説明（せつめい）", id: "menjelaskan"},
+                {ja: "発表（はっぴょう）", id: "pengumuman, presentasi"}, {ja: "通訳（つうやく）", id: "terjemahan bicara, interpretasi"},
+                {ja: "賛成（さんせい）", id: "setuju"}, {ja: "反対（はんたい）", id: "menentang ; tidak setuju ; berlawanan ; kebalikan"},
+                {ja: "議論（ぎろん）", id: "diskusi ; debat"}, {ja: "感謝（かんしゃ）", id: "rasa berterima kasih"},
+                {ja: "お詫び（おわび）", id: "permintaan maaf"}, {ja: "心配（しんぱい）", id: "khawatir"},
+                {ja: "安心（あんしん）", id: "lega, tidak khawatir"}, {ja: "満足（まんぞく）", id: "puas"},
+                {ja: "我慢（がまん）", id: "menahan diri"}, {ja: "遠慮（えんりょ）", id: "sungkan; segan"},
+                {ja: "緊張（きんちょう）", id: "gugup"}, {ja: "失礼（しつれい）", id: "tidak sopan"},
+                {ja: "迷惑（めいわく）", id: "gangguan; hal yang merepotkan orang lain"}, {ja: "冗談（じょうだん）", id: "candaan; lelucon"},
+                {ja: "噂（うわさ）", id: "gosip; desas-desus"}, {ja: "自信（じしん）", id: "percaya diri"},
+                {ja: "努力（どりょく）", id: "upaya, usaha, kerja keras"}
+            ],
+            12: [
+                {ja: "落とします（おとします）", id: "menjatuhkan"}, {ja: "落ちます（おちます）", id: "jatuh"},
+                {ja: "壊します（こわします）", id: "merusak"}, {ja: "壊れます（こわれます）", id: "rusak"},
+                {ja: "割ります（わります）", id: "memecahkan, membagi"}, {ja: "割れます（われます）", id: "pecah"},
+                {ja: "変えます（かえます）", id: "mengubah"}, {ja: "変わります（かわります）", id: "berubah"},
+                {ja: "集めます（あつめます）", id: "mengumpulkan"}, {ja: "集まります（あつまります）", id: "terkumpul, berkumpul"},
+                {ja: "見つけます（みつけます）", id: "menemukan"}, {ja: "見つかります（みつかります）", id: "ketemu"},
+                {ja: "沸かします（わかします）", id: "mendidihkan air"}, {ja: "沸きます（わきます）", id: "mendidih"},
+                {ja: "始めます（はじめます）", id: "memulai"}, {ja: "始まります（はじまります）", id: "mulai"},
+                {ja: "開けます（あけます）", id: "membuka"}, {ja: "閉めます（しめます）", id: "menutup"},
+                {ja: "付けます（つけます）", id: "memasang, menempelkan (menyatukan)"}, {ja: "消します（けします）", id: "menghapus"},
+                {ja: "掛けます（かけます）", id: "menggantung"}, {ja: "並べます（ならべます）", id: "membariskan, menata agar rapi"},
+                {ja: "拭きます（ふきます）", id: "mengelap"}, {ja: "磨きます（みがきます）", id: "menggosok"},
+                {ja: "直します（なおします）", id: "memperbaiki"}, {ja: "干します（ほします）", id: "menjemur"},
+                {ja: "温めます（あたためます）", id: "menghangatkan (suhu benda)"}, {ja: "運びます（はこびます）", id: "mengangkut"},
+                {ja: "立てます（たてます）", id: "mendirikan"}
+            ],
+            13: [
+                {ja: "眠い（ねむい）", id: "mengantuk"}, {ja: "優しい（やさしい）", id: "baik hati"},
+                {ja: "厳しい（きびしい）", id: "ketat ; keras"}, {ja: "細い（ほそい）", id: "tipis, kurus"},
+                {ja: "深い（ふかい）", id: "dalam (kedalaman)"}, {ja: "忙しい（いそがしい）", id: "sibuk"},
+                {ja: "怖い（こわい）", id: "takut, seram"}, {ja: "難しい（むずかしい）", id: "sulit, susah"},
+                {ja: "珍しい（めずらしい）", id: "langka, jarang"}, {ja: "軽い（かるい）", id: "ringan"},
+                {ja: "嬉しい（うれしい）", id: "senang"}, {ja: "寂しい（さびしい）", id: "kesepian (sedih)"},
+                {ja: "恥ずかしい（はずかしい）", id: "malu"}, {ja: "眩しい（まぶしい）", id: "silau"},
+                {ja: "清潔（せいけつ）", id: "bersih, higienis"}, {ja: "賑やか（にぎやか）", id: "ramai (suara)"},
+                {ja: "安全（あんぜん）", id: "aman"}, {ja: "危険（きけん）", id: "berbahaya"},
+                {ja: "真面目（まじめ）", id: "serius"}, {ja: "丁寧（ていねい）", id: "sopan; teliti dan hati-hati"},
+                {ja: "熱心（ねっしん）", id: "rajin, tekun"}, {ja: "暇（ひま）", id: "senggang, tidak ada kegiatan"},
+                {ja: "得意（とくい）", id: "jago; mahir"}, {ja: "苦手（にがて）", id: "tidak jago, tidak suka"},
+                {ja: "面倒（めんどう）", id: "merepotkan"}, {ja: "無駄（むだ）", id: "sia-sia; tidak ada gunanya"},
+                {ja: "正直（しょうじき）", id: "jujur"}, {ja: "新鮮（しんせん）", id: "fresh, segar"},
+                {ja: "特別（とくべつ）", id: "spesial"}, {ja: "出かけます（でかけます）", id: "bepergian"},
+                {ja: "写真（しゃしん）", id: "foto"}, {ja: "自分（じぶん）", id: "diri sendiri; sendiri (melakukan)"},
+                {ja: "休みます（やすみます）", id: "istirahat; libur; tidak masuk (kerja, sekolah)"}
+            ],
+            14: [
+                {ja: "顔（かお）", id: "muka, wajah"}, {ja: "頭（あたま）", id: "kepala"},
+                {ja: "髪（かみ）", id: "rambut"}, {ja: "目（め）", id: "mata"},
+                {ja: "鼻（はな）", id: "hidung"}, {ja: "口（くち）", id: "mulut"},
+                {ja: "唇（くちびる）", id: "bibir"}, {ja: "歯（は）", id: "gigi"},
+                {ja: "舌（した）", id: "lidah"}, {ja: "耳（みみ）", id: "telinga"},
+                {ja: "喉（のど）", id: "tenggorokan"}, {ja: "首（くび）", id: "leher"},
+                {ja: "肩（かた）", id: "bahu"}, {ja: "胸（むね）", id: "dada"},
+                {ja: "背中（せなか）", id: "punggung"}, {ja: "腰（こし）", id: "pinggang"},
+                {ja: "お腹（おなか）", id: "perut (sehari-hari, sopan)"}, {ja: "腕（うで）", id: "lengan"},
+                {ja: "肘（ひじ）", id: "siku"}, {ja: "手（て）", id: "tangan"},
+                {ja: "手首（てくび）", id: "pergelangan tangan"}, {ja: "指（ゆび）", id: "jari"},
+                {ja: "親指（おやゆび）", id: "ibu jari"}, {ja: "爪（つめ）", id: "kuku"},
+                {ja: "足（あし）", id: "kaki"}, {ja: "膝（ひざ）", id: "lutut"},
+                {ja: "骨（ほね）", id: "tulang"}, {ja: "涙（なみだ）", id: "air mata"},
+                {ja: "汗（あせ）", id: "keringat"}
+            ],
+            15: [
+                {ja: "増やします（ふやします）", id: "menambah jumlahnya"}, {ja: "増えます（ふえます）", id: "bertambah"},
+                {ja: "高まります（たかまります）", id: "menjadi tinggi, naik"}, {ja: "広がる（ひろがります）", id: "tersebar"},
+                {ja: "膨らみます（ふくらみます）", id: "mengembang; membengkak (jumlahnya membesar)"}, {ja: "広まります（ひろまります）", id: "tersebar"},
+                {ja: "加えます（くわえます）", id: "menambahkan"}, {ja: "伸びます（のびます）", id: "memanjang; tumbuh (tinggi badan); meningkat (penjualan, nilai)"},
+                {ja: "深まります（ふかまります）", id: "menjadi lebih dalam"}, {ja: "足します（たします）", id: "menambahkan (karena kurang)"},
+                {ja: "伸ばします（のばします）", id: "memperpanjang"}, {ja: "強まります（つよまります）", id: "menjadi kuat, menguat"},
+                {ja: "高めます（たかめます）", id: "meninggikan, menaikkan"}, {ja: "広げます（ひろげます）", id: "membentangkan; memperluas"},
+                {ja: "加わります（くわわります）", id: "bertambah; ikut bergabung"}, {ja: "上げます（あげます）", id: "menaikkan"},
+                {ja: "含みます（ふくみます）", id: "termasuk"}, {ja: "強めます（つよめます）", id: "menguatkan"},
+                {ja: "深めます（ふかめます）", id: "membuat jadi lebih dalam"}, {ja: "積みます（つみます）", id: "menumpuk (ke atas)"},
+                {ja: "広めます（ひろめます）", id: "menyebarluaskan"}, {ja: "引っ張ります（ひっぱります）", id: "menarik dengan kuat"},
+                {ja: "積もります（つもります）", id: "bertumpukan"}, {ja: "超えます（こえます）", id: "melampaui"},
+                {ja: "延ばします（のばします）", id: "memperpanjang (waktu)"}, {ja: "余ります（あまります）", id: "berlebih ; tersisa"},
+                {ja: "大き過ぎます（おおきすぎます）", id: "terlalu besar"}, {ja: "太ります（ふとります）", id: "menjadi gemuk"},
+                {ja: "重ねます（かさねます）", id: "menumpuk ; menambahkan satu demi satu"}, {ja: "量ります（はかります）", id: "menimbang berat, mengukur volume"},
+                {ja: "減ります（へります）", id: "berkurang"}, {ja: "減らします（へらします）", id: "mengurangi"},
+                {ja: "残ります（のこります）", id: "tersisa"}, {ja: "荷物（にもつ）", id: "barang bawaan"}
+            ],
+            16: [
+                {ja: "暖めます（あたためます）", id: "menghangatkan (suhu udara)"}, {ja: "暖まります（あたたまります）", id: "menjadi hangat (suhu udara)"},
+                {ja: "冷めます（さめます）", id: "menjadi dingin (dari panas ke normal)"}, {ja: "乾かします（かわかします）", id: "mengeringkan"},
+                {ja: "乾きます（かわきます）", id: "menjadi kering; mengering"}, {ja: "濡らします（ぬらします）", id: "membasahi"},
+                {ja: "濡れます（ぬれます）", id: "menjadi basah"}, {ja: "溶きます（ときます）", id: "melarutkan (bubuk) ke dalam cairan"},
+                {ja: "溶けます（とけます）", id: "meleleh; mencair"}, {ja: "燃やします（もやします）", id: "membakar"},
+                {ja: "燃えます（もえます）", id: "terbakar"}, {ja: "焼きます（やきます）", id: "memanggang, membakar"},
+                {ja: "焼けます（やけます）", id: "terpanggang"}, {ja: "煮ます（にます）", id: "merebus dengan waktu lama dan ada rasanya"},
+                {ja: "煮えます（にえます）", id: "menjadi matang (karena direbus)"}, {ja: "炊きます（たきます）", id: "menanak (nasi)"},
+                {ja: "炊けます（たけます）", id: "matang (nasi)"}, {ja: "流します（ながします）", id: "mengalirkan; menghanyutkan"},
+                {ja: "流れます（ながれます）", id: "mengalir"}, {ja: "凍ります（こおります）", id: "membeku"},
+                {ja: "出来上がります（できあがります）", id: "selesai sepenuhnya ; jadi (masakan, laporan)"}, {ja: "温度（おんど）", id: "suhu (derajat)"},
+                {ja: "気温（きおん）", id: "suhu udara"}, {ja: "体温（たいおん）", id: "suhu badan"},
+                {ja: "煙（けむり）", id: "asap"}, {ja: "生（なま）", id: "mentah"},
+                {ja: "ぬるい（ぬるい）", id: "tidak panas, tidak dingin"}, {ja: "蒸し暑い（むしあつい）", id: "panas pengap"},
+                {ja: "火傷（やけど）", id: "luka bakar"}, {ja: "冷凍（れいとう）", id: "bekal, membekukan"}
+            ],
+            17: [
+                {ja: "届けます（とどけます）", id: "mengantar barang"}, {ja: "届きます（とどきます）", id: "sampai (barang)"},
+                {ja: "預けます（あずけます）", id: "menitipkan"}, {ja: "預かります（あずかります）", id: "menjaga titipan"},
+                {ja: "配ります（くばります）", id: "membagikan"}, {ja: "受け取ります（うけとります）", id: "menerima langsung (dengan tangan)"},
+                {ja: "譲ります（ゆずります）", id: "mengalah ; menyerahkan kepada yang lain"}, {ja: "任せます（まかせます）", id: "mempercayakan, menyerahkan"},
+                {ja: "贈ります（おくります）", id: "mengirim hadiah"}, {ja: "申し込みます（もうしこみます）", id: "mendaftar"},
+                {ja: "受け付けます（うけつけます）", id: "menerima pendaftaran"}, {ja: "支払います（しはらいます）", id: "membayar"},
+                {ja: "振り込みます（ふりこみます）", id: "mengirim uang (via atm)"}, {ja: "払い戻します（はらいもどします）", id: "mengembalikan uang (yang sudah dibayarkan); me-refund"},
+                {ja: "断ります（ことわります）", id: "menolak"}, {ja: "頼みます（たのみます）", id: "meminta bantuan ; meminta tolong"},
+                {ja: "引き受けます（ひきうけます）", id: "menyanggupi; menerima tugas atau tanggung jawab"}, {ja: "伝えます（つたえます）", id: "menyampaikan"},
+                {ja: "伝わります（つたわります）", id: "tersampaikan"}, {ja: "知らせます（しらせます）", id: "memberi tahu"},
+                {ja: "確かめます（たしかめます）", id: "memastikan"}, {ja: "済ませます（すませます）", id: "menyelesaikan"},
+                {ja: "済みます（すみます）", id: "beres ; selesai"}, {ja: "書留（かきとめ）", id: "surat/pos tercatat (registered mail)"},
+                {ja: "連絡先（れんらくさき）", id: "informasi kontak"}, {ja: "はんこ", id: "stempel, cap"},
+                {ja: "封筒（ふうとう）", id: "amplop"}, {ja: "締め切り（しめきり）", id: "tenggat (pengumpulan, pendaftaran)"},
+                {ja: "期限（きげん）", id: "batas waktu; masa berlaku"}, {ja: "係（かかり）", id: "petugas yang menangani satu urusan"}
+            ],
+            18: [
+                {ja: "片付けます（かたづけます）", id: "beres-des; membereskan"}, {ja: "片付きます（かたづきます）", id: "menjadi rapi"},
+                {ja: "散らかします（ちらかします）", id: "mengacaukan, membuat jadi berantakan"}, {ja: "散らかります（ちらかります）", id: "berantakan; berserakan (barang)"},
+                {ja: "汚します（よごします）", id: "mengotori"}, {ja: "こぼします", id: "menumpahkan"},
+                {ja: "こぼれます（こぼれます）", id: "tumpah"}, {ja: "詰めます（つめます）", id: "memasukkan sesuatu (sampai penuh)"},
+                {ja: "詰まります（つまります）", id: "tersumbat"}, {ja: "混ぜます（まぜます）", id: "mencampur"},
+                {ja: "混ざります（まざります）", id: "bercampur, tercampur"}, {ja: "混じります（まじります）", id: "tercampur ; terselip"},
+                {ja: "載せます（のせます）", id: "memuat (barang, artikel)"}, {ja: "載ります（のります）", id: "dimuat"},
+                {ja: "外します（はずします）", id: "melepaskan"}, {ja: "外れます（はずれます）", id: "lepas; meleset; keluar dari (tugas, daftar, kelompok)"},
+                {ja: "回します（まわします）", id: "memutar"}, {ja: "回ります（まわります）", id: "berputar, mengelilingi"},
+                {ja: "温まります（あたたまります）", id: "menjadi hangat (suhu benda)"}, {ja: "冷ます（さます）", id: "mendinginkan (dari panas ke normal)"},
+                {ja: "掃きます（はきます）", id: "menyapu"}, {ja: "畳みます（たたみます）", id: "melipat"},
+                {ja: "飾ります（かざります）", id: "menghias"}, {ja: "しまいます（しまいます）", id: "menyimpan (ke tempatnya)"},
+                {ja: "破ります（やぶります）", id: "merobek"}, {ja: "下ろします（おろします）", id: "menurunkan (barang); menarik uang"},
+                {ja: "戻ります（もどります）", id: "kembali (ke tempat semula)"}, {ja: "転がります（ころがります）", id: "menggelinding; terguling"},
+                {ja: "埋めます（うめます）", id: "mengubur"}, {ja: "整理（せいり）", id: "merapikan"},
+                {ja: "綺麗（きれい）", id: "cantik, bersih, indah"}
+            ],
+            19: [
+                {ja: "動かします（うごかします）", id: "menggerakkan"}, {ja: "動きます（うごきます）", id: "bergerak"},
+                {ja: "曲げます（まげます）", id: "membengkokkan"}, {ja: "曲がります（まがります）", id: "belok"},
+                {ja: "進めます（すすめます）", id: "melanjutkan"}, {ja: "進みます（すすみます）", id: "maju"},
+                {ja: "通します（とおします）", id: "melewatkan, menembus"}, {ja: "通ります（とおります）", id: "melewati, lewat"},
+                {ja: "近づけます（ちかづけます）", id: "mendekatkan"}, {ja: "近づきます（ちかづきます）", id: "mendekat"},
+                {ja: "離します（はなします）", id: "menjauhkan, memisahkan"}, {ja: "離れます（はなれます）", id: "menjauh; berpisah dari tempat atau orang"},
+                {ja: "揺らします（ゆらします）", id: "menggetarkan, menggoyangkan"}, {ja: "揺れます（ゆれます）", id: "bergoyang"},
+                {ja: "繋げます（つなげます）", id: "menyambungkan (abstrak)"}, {ja: "繋がります（つながります）", id: "tersambung"},
+                {ja: "合わせます（あわせます）", id: "mencocokkan ; menyesuaikan"}, {ja: "合います（あいます）", id: "pas, sesuai"},
+                {ja: "分けます（わけます）", id: "membagi"}, {ja: "分かれます（わかれます）", id: "dibagi, terbagi"},
+                {ja: "どけます（どけます）", id: "menyingkirkan benda ke tempat lain"}, {ja: "どきます（どきます）", id: "minggir"},
+                {ja: "向けます（むけます）", id: "menghadapkan"}, {ja: "向きます（むきます）", id: "menghadap"},
+                {ja: "立ち止まります（たちどまります）", id: "berhenti (dari jalan)"}, {ja: "すれ違います（すれちがいます）", id: "saling berpapasan"},
+                {ja: "ぶつかります（ぶつかります）", id: "bertabrakan"}, {ja: "追い越します（おいこします）", id: "menyalip; melampaui"},
+                {ja: "方向（ほうこう）", id: "arah"}, {ja: "速度（そくど）", id: "kecepatan"}
+            ],
+            20: [
+                {ja: "理由（りゆう）", id: "alasan (sebab yang jelas)"}, {ja: "訳（わけ）", id: "alasan (latar belakang, maksud)"},
+                {ja: "原因（げんいん）", id: "penyebab"}, {ja: "結果（けっか）", id: "hasil"},
+                {ja: "影響（えいきょう）", id: "pengaruh"}, {ja: "効果（こうか）", id: "efek"},
+                {ja: "方法（ほうほう）", id: "cara, metode"}, {ja: "手段（しゅだん）", id: "cara; jalan yang dipakai untuk mencapai tujuan"},
+                {ja: "仕方（しかた）", id: "cara (cara melakukan sesuatu)"}, {ja: "やり方（やりかた）", id: "cara (metode, langkah yang dipakai)"},
+                {ja: "目的（もくてき）", id: "tujuan"}, {ja: "目標（もくひょう）", id: "target; sasaran; tujuan"},
+                {ja: "計画（けいかく）", id: "rencana"}, {ja: "案（あん）", id: "ide ; rancangan yang diajukan"},
+                {ja: "過程（かてい）", id: "proses, langkah-langkah"}, {ja: "解決法（かいけつほう）", id: "cara mengatasi, cara menyelesaikan"},
+                {ja: "形式（けいしき）", id: "format"}, {ja: "用事（ようじ）", id: "urusan (keperluan yang harus dikerjakan)"},
+                {ja: "用（よう）", id: "keperluan (singkat)"}, {ja: "場合（ばあい）", id: "situasi"},
+                {ja: "状態（じょうたい）", id: "situasi, keadaan"}, {ja: "様子（ようす）", id: "keadaan atau kondisi yang terlihat dari luar"},
+                {ja: "内容（ないよう）", id: "isi"}, {ja: "特徴（とくちょう）", id: "ciri khusus"},
+                {ja: "違い（ちがい）", id: "perbedaan"}, {ja: "事実（じじつ）", id: "fakta"},
+                {ja: "都合（つごう）", id: "keadaan (waktu)"}, {ja: "出来事（できごと）", id: "peristiwa"},
+                {ja: "機会（きかい）", id: "kesempatan"}, {ja: "現実（げんじつ）", id: "kenyataan; realita"}
+            ],
+            21: [
+                {ja: "感情（かんじょう）", id: "perasaan"}, {ja: "印象（いんしょう）", id: "kesan"},
+                {ja: "表情（ひょうじょう）", id: "ekspresi wajah"}, {ja: "笑顔（えがお）", id: "senyum"},
+                {ja: "態度（たいど）", id: "sikap"}, {ja: "性格（せいかく）", id: "kepribadian; sifat"},
+                {ja: "喜び（よろこび）", id: "kegembiraan"}, {ja: "悲しみ（かなしみ）", id: "kesedihan"},
+                {ja: "怒り（いかり）", id: "kemarahan, amarah"}, {ja: "驚き（おどろき）", id: "kaget, mengagetkan"},
+                {ja: "勇気（ゆうき）", id: "keberanian"}, {ja: "不満（ふまん）", id: "ketidakpuasan"},
+                {ja: "感動（かんどう）", id: "terharu; tersentuh hati (oleh karya, cerita, atau perbuatan)"}, {ja: "後悔（こうかい）", id: "penyesalan; menyesal"},
+                {ja: "反省（はんせい）", id: "introspeksi diri; belajar dari kesalahan"}, {ja: "想像（そうぞう）", id: "imajinasi, membayangkan"},
+                {ja: "興奮（こうふん）", id: "bersemangat meluap-luap; heboh; tegang"}, {ja: "がっかり", id: "kecewa"},
+                {ja: "いらいら", id: "kesal ; jengkel karena sesuatu tidak berjalan seperti yang diharapkan"}, {ja: "文句（もんく）", id: "keluhan; komplain"},
+                {ja: "関心（かんしん）", id: "minat; ketertarikan (pada suatu hal atau masalah)"}, {ja: "積極的（せっきょくてき）", id: "bersifat aktif, agresif"},
+                {ja: "消極的（しょうきょくてき）", id: "bersifat pasif"}, {ja: "わがまま", id: "egois, banyak maunya"},
+                {ja: "意地悪（いじわる）", id: "jahil, agak jahat"}, {ja: "けち", id: "pelit, kikir"},
+                {ja: "不安（ふあん）", id: "khawatir, cemas"}, {ja: "平気（へいき）", id: "baik-baik saja"},
+                {ja: "幸せ（しあわせ）", id: "bahagia"}, {ja: "夢中（むちゅう）", id: "asyik sampai tidak menghiraukan hal lain"}
+            ],
+            22: [
+                {ja: "思い出します（おもいだします）", id: "mengingat kembali"}, {ja: "申請（しんせい）", id: "pengajuan (permohonan resmi); mengajukan permohonan"},
+                {ja: "記録（きろく）", id: "catatan"}, {ja: "距離（きょり）", id: "jarak"},
+                {ja: "移動（いどう）", id: "perpindahan; berpindah"}, {ja: "結びます（むすびます）", id: "mengikat"},
+                {ja: "確実（かくじつ）", id: "pasti"}, {ja: "正確（せいかく）", id: "tepat, akurat"},
+                {ja: "修理（しゅうり）", id: "perbaikan ; memperbaiki yang rusak"}, {ja: "詳しい（くわしい）", id: "tahu secara detail"},
+                {ja: "事務所（じむしょ）", id: "ruang kantor"}, {ja: "役所（やくしょ）", id: "kantor pemerintahan (kota, desa)"},
+                {ja: "課長（かちょう）", id: "kepala seksi"}, {ja: "資料（しりょう）", id: "dokumen (data, bahan)"},
+                {ja: "変更（へんこう）", id: "perubahan yang disengaja (mengubah rencana, jadwal)"}, {ja: "提案（ていあん）", id: "usul, saran"},
+                {ja: "返信（へんしん）", id: "jawaban, balasan (elektronik)"}, {ja: "解決（かいけつ）", id: "penyelesaian (masalah)"},
+                {ja: "苦情（くじょう）", id: "keluhan; komplain"}, {ja: "本社（ほんしゃ）", id: "kantor pusat"},
+                {ja: "助言（じょげん）", id: "nasihat; saran"}, {ja: "発言（はつげん）", id: "ucapan ; angkat bicara"},
+                {ja: "面談（めんだん）", id: "pertemuan tatap muka; wawancara"}, {ja: "現場（げんば）", id: "lokasi kejadian; lapangan (tempat kerja langsung)"},
+                {ja: "分野（ぶんや）", id: "bidang"}, {ja: "手続き（てつづき）", id: "pengurusan administrasi"}
+            ],
+            23: [
+                {ja: "交通事故（こうつうじこ）", id: "kecelakaan lalu lintas"}, {ja: "事件（じけん）", id: "kasus"},
+                {ja: "故障（こしょう）", id: "kerusakan"}, {ja: "停電（ていでん）", id: "mati listrik, listrik padam"},
+                {ja: "渋滞（じゅうたい）", id: "macet"}, {ja: "衝突（しょうとつ）", id: "tabrakan, benturan"},
+                {ja: "被害（ひがい）", id: "kerusakan, kerugian"}, {ja: "災害（さいがい）", id: "bencana (alam maupun karena ulah manusia)"},
+                {ja: "騒ぎ（さわぎ）", id: "kehebohan"}, {ja: "忘れ物（わすれもの）", id: "kelupaan membawa sesuatu"},
+                {ja: "救急車（きゅうきゅうしゃ）", id: "ambulans"}, {ja: "警察（けいさつ）", id: "polisi (institusi, kepolisian)"},
+                {ja: "骨折（こっせつ）", id: "patah tulang"}, {ja: "慌てます（あわてます）", id: "panik, tergesa-gesa"},
+                {ja: "逃げます（にげます）", id: "melarikan diri"}, {ja: "転びます（ころびます）", id: "jatuh (manusia, dari sepeda, dll)"},
+                {ja: "潰れます（つぶれます）", id: "penyet (hancur karena ditekan); bangkrut (usaha)"}, {ja: "崩れます（くずれます）", id: "runtuh, hancur"},
+                {ja: "助かります（たすかります）", id: "tertolong"}, {ja: "助けます（たすけます）", id: "menolong"},
+                {ja: "救います（すくいます）", id: "menyelamatkan"}, {ja: "防ぎます（ふせぎます）", id: "mencegah"},
+                {ja: "困ります（こまります）", id: "merasa kesulitan ; kerepotan"}, {ja: "騙します（だまします）", id: "menipu"},
+                {ja: "ぶつけます", id: "menabrak"}, {ja: "倒します（たおします）", id: "merobohkan, menumbangkan"},
+                {ja: "捕まえます（つかまえます）", id: "menangkap"}, {ja: "突然（とつぜん）", id: "tiba-tiba"},
+                {ja: "うっかり", id: "secara tidak sengaja (ceroboh)"}
+            ],
+            24: [
+                {ja: "栄養（えいよう）", id: "nutrisi"}, {ja: "睡眠（すいみん）", id: "tidur (kata benda)"},
+                {ja: "体力（たいりょく）", id: "kekuatan badan"}, {ja: "命（いのち）", id: "nyawa, kehidupan"},
+                {ja: "息（いき）", id: "nafas"}, {ja: "調子（ちょうし）", id: "kondisi (badan, mesin, apa pun)"},
+                {ja: "痛み（いたみ）", id: "rasa sakit"}, {ja: "血液（けつえき）", id: "darah"},
+                {ja: "筋肉（きんにく）", id: "otot"}, {ja: "心臓（しんぞう）", id: "jantung"},
+                {ja: "胃（い）", id: "lambung"}, {ja: "肺（はい）", id: "paru-paru"},
+                {ja: "体重（たいじゅう）", id: "berat badan"}, {ja: "身長（しんちょう）", id: "tinggi badan"},
+                {ja: "体温計（たいおんけい）", id: "termometer"}, {ja: "目薬（めぐすり）", id: "obat mata"},
+                {ja: "花粉症（かふんしょう）", id: "alergi serbuk sari (bersin, hidung meler, mata gatal)"}, {ja: "めまい", id: "pusing"},
+                {ja: "腰痛（ようつう）", id: "sakit pinggang"}, {ja: "虫歯（むしば）", id: "gigi berlubang"},
+                {ja: "傷（きず）", id: "luka gores"}, {ja: "車酔い（くるまよい）", id: "mabuk (naik mobil)"},
+                {ja: "外科（げか）", id: "bagian bedah; ilmu bedah"}, {ja: "手術（しゅじゅつ）", id: "operasi"},
+                {ja: "運動（うんどう）", id: "berolahraga"}, {ja: "眠ります（ねむります）", id: "tidur terlelap"},
+                {ja: "痩せます（やせます）", id: "menjadi kurus"}, {ja: "治します（なおします）", id: "menyembuhkan"},
+                {ja: "効きます（ききます）", id: "manjur; terasa efeknya"}
+            ],
+            25: [
+                {ja: "新聞（しんぶん）", id: "koran"}, {ja: "雑誌（ざっし）", id: "majalah"},
+                {ja: "記事（きじ）", id: "artikel"}, {ja: "情報（じょうほう）", id: "informasi"},
+                {ja: "知らせ（しらせ）", id: "pemberitahuan"}, {ja: "放送（ほうそう）", id: "siaran; pengumuman lewat pengeras suara"},
+                {ja: "広告（こうこく）", id: "iklan"}, {ja: "宣伝（せんでん）", id: "iklan; promosi"},
+                {ja: "社会（しゃかい）", id: "kehidupan sosial; masyarakat sosial"}, {ja: "政治（せいじ）", id: "politik"},
+                {ja: "政府（せいふ）", id: "pemerintah"}, {ja: "法律（ほうりつ）", id: "hukum"},
+                {ja: "決まり（きまり）", id: "keputusan, peraturan"}, {ja: "禁止（きんし）", id: "dilarang, melarang"},
+                {ja: "国際（こくさい）", id: "internasional"}, {ja: "国内（こくない）", id: "dalam negeri"},
+                {ja: "国籍（こくせき）", id: "kewarganegaraan"}, {ja: "平和（へいわ）", id: "perdamaian, damai"},
+                {ja: "公共（こうきょう）", id: "publik"}, {ja: "環境（かんきょう）", id: "lingkungan"},
+                {ja: "公害（こうがい）", id: "polusi; gangguan terhadap ketenteraman publik"}, {ja: "経済（けいざい）", id: "ekonomi"},
+                {ja: "技術（ぎじゅつ）", id: "teknik ; keterampilan ; teknologi"}, {ja: "資源（しげん）", id: "sumber daya"},
+                {ja: "参加（さんか）", id: "ikut serta; mengikuti"}, {ja: "応援（おうえん）", id: "dukungan, support"},
+                {ja: "競争（きょうそう）", id: "lomba"}, {ja: "常識（じょうしき）", id: "pengetahuan umum"},
+                {ja: "礼儀（れいぎ）", id: "tata krama; sopan santun"}
+            ],
+            26: [
+                {ja: "切符（きっぷ）", id: "karcis; tiket"}, {ja: "定期券（ていきけん）", id: "tiket langganan (kereta, bus)"},
+                {ja: "乗車券（じょうしゃけん）", id: "tiket naik kendaraan"}, {ja: "入場券（にゅうじょうけん）", id: "tiket masuk"},
+                {ja: "指定席（していせき）", id: "kursi bernomor (harus dipesan dulu)"}, {ja: "自由席（じゆうせき）", id: "kursi bebas (tanpa nomor, tidak perlu dipesan)"},
+                {ja: "片道（かたみち）", id: "perjalanan satu arah"}, {ja: "改札（かいさつ）", id: "gerbang tiket stasiun"},
+                {ja: "線路（せんろ）", id: "rel kereta"}, {ja: "信号（しんごう）", id: "lampu lalu lintas"},
+                {ja: "通路（つうろ）", id: "jalur (biasanya sempit)"}, {ja: "時刻表（じこくひょう）", id: "tabel jadwal"},
+                {ja: "新幹線（しんかんせん）", id: "shinkansen"}, {ja: "急行（きゅうこう）", id: "kereta cepat"},
+                {ja: "航空券（こうくうけん）", id: "tiket pesawat"}, {ja: "航空会社（こうくうがいしゃ）", id: "maskapai penerbangan"},
+                {ja: "混雑（こんざつ）", id: "keramaian ; kepadatan"}, {ja: "横断（おうだん）", id: "menyeberang (jalan)"},
+                {ja: "駐車（ちゅうしゃ）", id: "parkir"}, {ja: "駐車禁止（ちゅうしゃきんし）", id: "dilarang parkir"},
+                {ja: "観光（かんこう）", id: "pariwisata"}, {ja: "旅行（りょこう）", id: "jalan-jalan"},
+                {ja: "滞在（たいざい）", id: "tinggal sementara"}, {ja: "帰省（きせい）", id: "pulang ke daerah asal"},
+                {ja: "帰国（きこく）", id: "pulang ke negara asal"}, {ja: "案内（あんない）", id: "panduan"},
+                {ja: "用意（ようい）", id: "persiapan"}, {ja: "坂（さか）", id: "tanjakan, lereng"},
+                {ja: "上り坂（のぼりざか）", id: "tanjakan"}, {ja: "船（ふね）", id: "kapal laut"},
+                {ja: "隣（となり）", id: "sebelah, samping"}
+            ],
+            27: [
+                {ja: "本人（ほんにん）", id: "orang itu sendiri, orang tersebut"}, {ja: "他人（たにん）", id: "orang lain"},
+                {ja: "個人（こじん）", id: "individu"}, {ja: "相手（あいて）", id: "lawan ; partner"},
+                {ja: "知り合い（しりあい）", id: "kenalan"}, {ja: "高齢（こうれい）", id: "lanjut usia"},
+                {ja: "年上（としうえ）", id: "lebih tua"}, {ja: "年下（としした）", id: "lebih muda"},
+                {ja: "成人（せいじん）", id: "dewasa"}, {ja: "赤ん坊（あかんぼう）", id: "bayi"},
+                {ja: "皆様（みなさま）", id: "semuanya, semua orang"}, {ja: "お客様（おきゃくさま）", id: "tamu, pelanggan"},
+                {ja: "奥様（おくさま）", id: "istri (orang lain)"}, {ja: "ご主人（ごしゅじん）", id: "suami (orang lain)"},
+                {ja: "お子さん（おこさん）", id: "anak"}, {ja: "夫婦（ふうふ）", id: "suami istri"},
+                {ja: "家庭（かてい）", id: "rumah tangga"}, {ja: "知人（ちじん）", id: "kenalan"},
+                {ja: "人々（ひとびと）", id: "orang-orang"}, {ja: "男女（だんじょ）", id: "laki-laki dan perempuan"},
+                {ja: "出身（しゅっしん）", id: "asal, kelahiran, lulusan"}, {ja: "独身（どくしん）", id: "lajang, belum menikah"},
+                {ja: "代表（だいひょう）", id: "perwakilan"}, {ja: "専門家（せんもんか）", id: "ahli"},
+                {ja: "市民（しみん）", id: "penduduk kota"}, {ja: "観客（かんきゃく）", id: "penonton"},
+                {ja: "作者（さくしゃ）", id: "pengarang, penulis"}, {ja: "俳優（はいゆう）", id: "aktor"},
+                {ja: "犯人（はんにん）", id: "pelaku kejahatan"}
+            ],
+            28: [
+                {ja: "普段（ふだん）", id: "biasanya"}, {ja: "普通（ふつう）", id: "biasa, normal"},
+                {ja: "日常（にちじょう）", id: "sehari-hari"}, {ja: "結局（けっきょく）", id: "pada akhirnya"},
+                {ja: "相変わらず（あいかわらず）", id: "seperti biasa, tidak berubah"}, {ja: "案外（あんがい）", id: "di luar dugaan, tidak sesuai ekspektasi"},
+                {ja: "直接（ちょくせつ）", id: "langsung; tanpa lewat perantara"}, {ja: "いつの間にか（いつのまにか）", id: "tanpa disadari"},
+                {ja: "つまり", id: "dengan kata lain"}, {ja: "まるで", id: "bagaikan; sama sekali (berbeda)"},
+                {ja: "のんびり", id: "santai"}, {ja: "当然（とうぜん）", id: "tentu saja, sudah jelas"},
+                {ja: "同時に（どうじに）", id: "pada saat yang sama"}, {ja: "常に（つねに）", id: "selalu"},
+                {ja: "思わず（おもわず）", id: "tanpa sadar ; refleks ; tanpa disengaja"}, {ja: "つい", id: "refleks melakukan ~ padahal tidak berniat"},
+                {ja: "ついに", id: "akhirnya"}, {ja: "まさか", id: "jangan-jangan, tidak mungkin"},
+                {ja: "実は（じつは）", id: "sebenarnya"}, {ja: "実際（じっさい）", id: "sebenarnya, pada kenyataannya"},
+                {ja: "全て（すべて）", id: "semua"}, {ja: "前もって（まえもって）", id: "sebelumnya; jauh-jauh hari"},
+                {ja: "どうしても", id: "bagaimanapun"}, {ja: "ますます", id: "semakin"},
+                {ja: "習慣（しゅうかん）", id: "kebiasaan"}, {ja: "条件（じょうけん）", id: "syarat"},
+                {ja: "種類（しゅるい）", id: "jenis ; macam"}, {ja: "基本（きほん）", id: "dasar; basic; prinsip pokok"},
+                {ja: "間違い（まちがい）", id: "salah"}
+            ],
+            29: [
+                {ja: "販売（はんばい）", id: "penjualan"}, {ja: "消費（しょうひ）", id: "konsumsi"},
+                {ja: "輸出（ゆしゅつ）", id: "ekspor"}, {ja: "輸入（ゆにゅう）", id: "mengimpor"},
+                {ja: "生産（せいさん）", id: "produksi ; manufaktur"}, {ja: "倒産（とうさん）", id: "bangkrut"},
+                {ja: "注文（ちゅうもん）", id: "memesan"}, {ja: "不足（ふそく）", id: "kekurangan"},
+                {ja: "節約（せつやく）", id: "hemat"}, {ja: "貯金（ちょきん）", id: "menabung"},
+                {ja: "値上がり（ねあがり）", id: "kenaikan harga"}, {ja: "配達（はいたつ）", id: "pengiriman barang ke alamat"},
+                {ja: "追加（ついか）", id: "penambahan; menambahkan"}, {ja: "両替（りょうがえ）", id: "penukaran uang"},
+                {ja: "損（そん）", id: "kerugian"}, {ja: "価格（かかく）", id: "harga barang"},
+                {ja: "費用（ひよう）", id: "biaya"}, {ja: "物価（ぶっか）", id: "harga barang secara general pada suatu wilayah"},
+                {ja: "製品（せいひん）", id: "produk ; barang jadi"}, {ja: "消費税（しょうひぜい）", id: "pajak konsumsi"},
+                {ja: "預金（よきん）", id: "simpanan di bank; tabungan"}, {ja: "売り切れます（うりきれます）", id: "habis terjual"},
+                {ja: "売れます（うれます）", id: "terjual"}, {ja: "経営（けいえい）", id: "menjalankan bisnis; mengelola bisnis"},
+                {ja: "商売（しょうばい）", id: "perdagangan"}, {ja: "空きます（すきます）", id: "sepi, lapar"},
+                {ja: "静か（しずか）", id: "sunyi, tenang"}, {ja: "医師（いし）", id: "dokter (profesi)"},
+                {ja: "年齢（ねんれい）", id: "usia"}, {ja: "豊富（ほうふ）", id: "berlimpah ; kaya (akan)"},
+                {ja: "丸い（まるい）", id: "bulat"}, {ja: "形（かたち）", id: "bentuk; cara (susunan)"},
+                {ja: "途中（とちゅう）", id: "di tengah perjalanan"}, {ja: "触ります（さわります）", id: "memegang, menyentuh"},
+                {ja: "差します（さします）", id: "membuka payung"}
+            ],
+            30: [
+                {ja: "亡くなります（なくなります）", id: "meninggal"}, {ja: "失います（うしないます）", id: "kehilangan (bisa barang, bisa orang)"},
+                {ja: "無くなります（なくなります）", id: "hilang, habis"}, {ja: "負けます（まけます）", id: "kalah"},
+                {ja: "亡くします（なくします）", id: "kehilangan (meninggal)"}, {ja: "消えます（きえます）", id: "menghilang"},
+                {ja: "弱まります（よわまります）", id: "menjadi lemah"}, {ja: "枯れます（かれます）", id: "layu; mati (tanaman)"},
+                {ja: "腐ります（くさります）", id: "membusuk; menjadi busuk"}, {ja: "遅れます（おくれます）", id: "terlambat"},
+                {ja: "無くします（なくします）", id: "menghilangkan (barang) ; meniadakan, menghapus"}, {ja: "諦めます（あきらめます）", id: "menyerah"},
+                {ja: "弱めます（よわめます）", id: "melemahkan"}, {ja: "沈みます（しずみます）", id: "tenggelam (karena berat) ; terbenam (matahari)"},
+                {ja: "死にます（しにます）", id: "mati, meninggal"}, {ja: "飽きます（あきます）", id: "menjadi bosan terhadap sesuatu"},
+                {ja: "苦しめます（くるしめます）", id: "menyakiti, membuat orang menderita"}, {ja: "溺れます（おぼれます）", id: "tenggelam (karena tidak bisa berenang)"},
+                {ja: "汚れます（よごれます）", id: "menjadi kotor"}, {ja: "腫れます（はれます）", id: "bengkak"},
+                {ja: "隠れます（かくれます）", id: "bersembunyi"}, {ja: "勝ちます（かちます）", id: "menang"},
+                {ja: "無理をします（むりをします）", id: "memaksakan diri"}, {ja: "間違えます（まちがえます）", id: "melakukan kesalahan"},
+                {ja: "心配をかけます（しんぱいをかけます）", id: "membuat khawatir"}, {ja: "試合（しあい）", id: "pertandingan"},
+                {ja: "止まります（とまります）", id: "berhenti"}, {ja: "降ります（ふります）", id: "turun (hujan, salju)"},
+                {ja: "中止（ちゅうし）", id: "batal (acara)"}, {ja: "美味しい（おいしい）", id: "enak (netral, sopan)"}
+            ],
+            31: [
+                {ja: "お願い（おねがい）", id: "meminta tolong"}, {ja: "頼み（たのみ）", id: "permintaan tolong"},
+                {ja: "手伝い（てつだい）", id: "bantuan"}, {ja: "迎え（むかえ）", id: "jemputan"},
+                {ja: "急ぎ（いそぎ）", id: "mendesak, terburu-buru"}, {ja: "注意（ちゅうい）", id: "memperingatkan (teguran, nasihat)"},
+                {ja: "注意点（ちゅういてん）", id: "poin penting"}, {ja: "合図（あいず）", id: "isyarat; tanda"},
+                {ja: "アナウンス", id: "pengumuman"}, {ja: "マナー", id: "tata krama; sopan santun"},
+                {ja: "お礼（おれい）", id: "ucapan terima kasih"}, {ja: "邪魔（じゃま）", id: "gangguan, menghalangi"},
+                {ja: "誤解（ごかい）", id: "salah paham"}, {ja: "言い訳（いいわけ）", id: "alasan (dalih, pembelaan diri)"},
+                {ja: "いたずら", id: "kejahilan, prank"}, {ja: "自慢（じまん）", id: "pamer, bangga"},
+                {ja: "気を付けます（きをつけます）", id: "berhati-hati, waspada"}, {ja: "謝ります（あやまります）", id: "meminta maaf"},
+                {ja: "薦めます（すすめます）", id: "menyarankan"}, {ja: "褒めます（ほめます）", id: "memuji"},
+                {ja: "呼びます（よびます）", id: "memanggil"}, {ja: "尋ねます（たずねます）", id: "bertanya"},
+                {ja: "許します（ゆるします）", id: "memaafkan; mengizinkan"}, {ja: "叱ります（しかります）", id: "memarahi (dengan cara menegur/menceramahi)"},
+                {ja: "騒ぎます（さわぎます）", id: "membuat keributan, berisik"}, {ja: "禁煙（きんえん）", id: "dilarang merokok"},
+                {ja: "教えます（おしえます）", id: "mengajarkan, memberi tahu"}
+            ],
+            32: [
+                {ja: "受験（じゅけん）", id: "mengikuti ujian"}, {ja: "進学（しんがく）", id: "lanjut ke jenjang pendidikan selanjutnya"},
+                {ja: "学習（がくしゅう）", id: "pembelajaran"}, {ja: "見学（けんがく）", id: "melihat-lihat (untuk belajar)"},
+                {ja: "省略（しょうりゃく）", id: "menyingkat"}, {ja: "指定（してい）", id: "menunjuk atau menentukan"},
+                {ja: "観察（かんさつ）", id: "pengamatan; observasi"}, {ja: "実験（じっけん）", id: "eksperimen"},
+                {ja: "解答（かいとう）", id: "jawaban soal yang punya kunci (matematika, ujian)"}, {ja: "延期（えんき）", id: "penundaan; mengundur (jadwal ke waktu lain)"},
+                {ja: "研究（けんきゅう）", id: "meneliti"}, {ja: "教授（きょうじゅ）", id: "dosen, profesor"},
+                {ja: "証明（しょうめい）", id: "bukti; membuktikan"}, {ja: "完了（かんりょう）", id: "selesai sepenuhnya; tuntas"},
+                {ja: "通学（つうがく）", id: "perjalanan ke sekolah, berangkat sekolah"}, {ja: "徹夜（てつや）", id: "begadang, tidak tidur sepanjang malam"},
+                {ja: "修正（しゅうせい）", id: "revisi"}, {ja: "研修（けんしゅう）", id: "pelatihan"},
+                {ja: "計算（けいさん）", id: "perhitungan"}, {ja: "平均（へいきん）", id: "rata-rata"},
+                {ja: "理解（りかい）", id: "memahami"}, {ja: "専攻（せんこう）", id: "mengambil jurusan"},
+                {ja: "課題（かだい）", id: "tugas (dari guru atau atasan); masalah yang harus diselesaikan"}, {ja: "算数（さんすう）", id: "matematika"},
+                {ja: "化学（かがく）", id: "kimia"}, {ja: "辞典（じてん）", id: "kamus"},
+                {ja: "勉強法（べんきょうほう）", id: "cara belajar"}, {ja: "駄目（だめ）", id: "tidak boleh"}
+            ],
+            33: [
+                {ja: "芸術（げいじゅつ）", id: "seni"}, {ja: "作品（さくひん）", id: "karya"},
+                {ja: "楽器（がっき）", id: "alat musik"}, {ja: "野球（やきゅう）", id: "baseball"},
+                {ja: "柔道（じゅうどう）", id: "judo (bela diri)"}, {ja: "サッカー部（サッカーぶ）", id: "klub sepak bola (ekstrakurikuler)"},
+                {ja: "趣味（しゅみ）", id: "hobi"}, {ja: "遊び（あそび）", id: "permainan"},
+                {ja: "絵（え）", id: "gambar; lukisan"}, {ja: "曲（きょく）", id: "lagu"},
+                {ja: "踊り（おどり）", id: "tarian"}, {ja: "音楽（おんがく）", id: "musik"},
+                {ja: "映画（えいが）", id: "film"}, {ja: "小説（しょうせつ）", id: "novel"},
+                {ja: "ホラー", id: "horor"}, {ja: "ストーリー", id: "cerita"},
+                {ja: "タイトル", id: "judul"}, {ja: "ユーモア", id: "humor"},
+                {ja: "番組（ばんぐみ）", id: "acara TV"}, {ja: "ヒット", id: "kena, booming"},
+                {ja: "ポスター", id: "poster"}, {ja: "祭り（まつり）", id: "festival"},
+                {ja: "くじ", id: "undian"}, {ja: "コンテスト", id: "kontes"},
+                {ja: "賞（しょう）", id: "penghargaan; hadiah"}, {ja: "賞品（しょうひん）", id: "barang hadiah"},
+                {ja: "勝ち（かち）", id: "kemenangan"}, {ja: "負け（まけ）", id: "kekalahan"},
+                {ja: "トレーニング", id: "training, latihan"}
+            ],
+            34: [
+                {ja: "希望（きぼう）", id: "harapan"}, {ja: "予想（よそう）", id: "perkiraan"},
+                {ja: "挑戦（ちょうせん）", id: "mencoba tantangan"}, {ja: "実現（じつげん）", id: "terwujud; mewujudkan"},
+                {ja: "失敗（しっぱい）", id: "kegagalan"}, {ja: "熱中（ねっちゅう）", id: "terobsesi"},
+                {ja: "注目（ちゅうもく）", id: "perhatian"}, {ja: "感心（かんしん）", id: "kagum, terkesan"},
+                {ja: "記憶（きおく）", id: "ingatan"}, {ja: "表現（ひょうげん）", id: "ungkapan; ekspresi (mengungkapkan perasaan atau pikiran)"},
+                {ja: "実感（じっかん）", id: "rasa nyata; kesadaran bahwa sesuatu benar-benar terjadi"}, {ja: "退屈（たいくつ）", id: "membosankan"},
+                {ja: "強調（きょうちょう）", id: "menekankan"}, {ja: "否定（ひてい）", id: "menyangkal"},
+                {ja: "びっくり", id: "kaget"}, {ja: "やる気（やるき）", id: "keinginan melakukan sesuatu, motivasi"},
+                {ja: "思い出（おもいで）", id: "kenangan"}, {ja: "感想（かんそう）", id: "kesan; apa yang dirasakan setelah mengalami sesuatu"},
+                {ja: "楽しみ（たのしみ）", id: "hal yang dinantikan, excited"}, {ja: "イメージ", id: "bayangan, imej"},
+                {ja: "ショック", id: "shock, kaget"}, {ja: "完成（かんせい）", id: "selesai (dibuat); rampung"},
+                {ja: "発明（はつめい）", id: "penemuan (menciptakan sesuatu melalui penelitian)"}, {ja: "発見（はっけん）", id: "penemuan"},
+                {ja: "実行（じっこう）", id: "melaksanakan rencana"}, {ja: "実力（じつりょく）", id: "kemampuan nyata, kemampuan asli"},
+                {ja: "価値（かち）", id: "nilai"}, {ja: "成長（せいちょう）", id: "pertumbuhan ; perkembangan"}
+            ],
+            35: [
+                {ja: "優勝（ゆうしょう）", id: "menang, juara utama"}, {ja: "出場（しゅつじょう）", id: "ikut bertanding; tampil (di pertandingan atau acara)"},
+                {ja: "活躍（かつやく）", id: "berperan aktif ; berkiprah (dengan menonjol)"}, {ja: "拍手（はくしゅ）", id: "tepuk tangan"},
+                {ja: "一位（いちい）", id: "peringkat pertama; juara satu"}, {ja: "最高（さいこう）", id: "tertinggi, terbaik"},
+                {ja: "最低（さいてい）", id: "terendah; paling buruk; paling tidak (sebagai batas bawah)"}, {ja: "世界一（せかいいち）", id: "nomor satu di dunia, paling"},
+                {ja: "トップ", id: "top, paling atas"}, {ja: "スピード", id: "kecepatan"},
+                {ja: "レベル", id: "level, tingkat"}, {ja: "限界（げんかい）", id: "batas"},
+                {ja: "差（さ）", id: "selisih; perbedaan"}, {ja: "上級（じょうきゅう）", id: "tingkat lanjut, tingkat atas"},
+                {ja: "初級（しょきゅう）", id: "tingkat pemula; tingkat dasar (kursus, ujian)"}, {ja: "戦います（たたかいます）", id: "bertarung"},
+                {ja: "越えます（こえます）", id: "melampaui"}, {ja: "追います（おいます）", id: "mengejar; mengikuti (jejak, perkembangan)"},
+                {ja: "慣れます（なれます）", id: "terbiasa"}, {ja: "苦しみます（くるしみます）", id: "merasa kesakitan (bisa fisik atau mental)"},
+                {ja: "輝きます（かがやきます）", id: "bersinar; bercahaya"}, {ja: "悔しい（くやしい）", id: "kesal dan kecewa"},
+                {ja: "苦しい（くるしい）", id: "menyakitkan, sesak"}, {ja: "激しい（はげしい）", id: "intens"},
+                {ja: "我慢強い（がまんづよい）", id: "kuat menahan diri, sabar"}, {ja: "困難（こんなん）", id: "kesulitan"},
+                {ja: "不可能（ふかのう）", id: "tidak mungkin, mustahil"}, {ja: "どんなに", id: "seberapa pun; betapa pun"}
+            ],
+            36: [
+                {ja: "期間（きかん）", id: "jangka waktu"}, {ja: "時期（じき）", id: "masa; periode"},
+                {ja: "学期（がっき）", id: "semester"}, {ja: "初旬（しょじゅん）", id: "awal bulan"},
+                {ja: "年末（ねんまつ）", id: "akhir tahun"}, {ja: "深夜（しんや）", id: "larut malam; tengah malam"},
+                {ja: "時刻（じこく）", id: "waktu (jam)"}, {ja: "日付（ひづけ）", id: "tanggal"},
+                {ja: "再び（ふたたび）", id: "lagi"}, {ja: "現在（げんざい）", id: "sekarang; saat ini"},
+                {ja: "支度（したく）", id: "bersiap-siap"}, {ja: "往復（おうふく）", id: "pulang pergi"},
+                {ja: "誘います（さそいます）", id: "mengajak"}, {ja: "間に合います（まにあいます）", id: "tepat waktu, tidak terlambat"},
+                {ja: "過ぎます（すぎます）", id: "lewat (waktu, tempat)"}, {ja: "延びます（のびます）", id: "pending"},
+                {ja: "待ち合わせます（まちあわせます）", id: "janjian bertemu"}, {ja: "前半（ぜんはん）", id: "babak pertama, babak awal, bagian awal"},
+                {ja: "後半（こうはん）", id: "babak kedua, babak akhir, bagian akhir"}, {ja: "遅れ（おくれ）", id: "keterlambatan"},
+                {ja: "スケジュール", id: "jadwal"}, {ja: "今すぐ（いますぐ）", id: "sekarang juga, segera"},
+                {ja: "ぎりぎり", id: "hampir saja, sedikit lagi"}, {ja: "あっという間に（あっというまに）", id: "dalam sekejap"},
+                {ja: "少なくとも（すくなくとも）", id: "setidaknya"}, {ja: "ラッシュ", id: "buru buru, sibuk, ※ ラッシュアワー（rush hour）- jam sibuk"},
+                {ja: "経ちます（たちます）", id: "berlalu, lewat (waktu)"}, {ja: "空けます（あけます）", id: "mengosongkan"}
+            ],
+            37: [
+                {ja: "アルバイト", id: "kerja paruh waktu"}, {ja: "急ぎます（いそぎます）", id: "buru-buru, bergegas"},
+                {ja: "パート", id: "part-time, kerja paruh waktu"}, {ja: "手伝います（てつだいます）", id: "membantu"},
+                {ja: "営業（えいぎょう）", id: "buka, beroperasi (toko, restoran, dll)"}, {ja: "事務（じむ）", id: "administrasi"},
+                {ja: "受けます（うけます）", id: "menerima (ujian, pelayanan, dampak)"}, {ja: "続けます（つづけます）", id: "melanjutkan"},
+                {ja: "間違います（まちがいます）", id: "salah"}, {ja: "決まります（きまります）", id: "ditentukan"},
+                {ja: "辞めます（やめます）", id: "berhenti (dari pekerjaan)"}, {ja: "関係（かんけい）", id: "hubungan"},
+                {ja: "守ります（まもります）", id: "menjaga ; melindungi ; mematuhi (aturan, janji)"}, {ja: "貿易（ぼうえき）", id: "ekspor impor, perdagangan antar negara"},
+                {ja: "活動（かつどう）", id: "aktivitas"}, {ja: "調査（ちょうさ）", id: "penyelidikan"},
+                {ja: "営業部（えいぎょうぶ）", id: "bagian penjualan, bagian sales"}, {ja: "研究室（けんきゅうしつ）", id: "ruang penelitian"},
+                {ja: "倉庫（そうこ）", id: "gudang"}, {ja: "料金（りょうきん）", id: "tarif"},
+                {ja: "出張（しゅっちょう）", id: "perjalanan dinas"}, {ja: "出勤（しゅっきん）", id: "masuk kerja; berangkat kerja"},
+                {ja: "新入社員（しんにゅうしゃいん）", id: "karyawan baru"}, {ja: "オフィス", id: "kantor"},
+                {ja: "代金（だいきん）", id: "harga ; uang pembayaran (barang/jasa)"}, {ja: "指導（しどう）", id: "bimbingan; arahan"},
+                {ja: "集中（しゅうちゅう）", id: "konsentrasi"}
+            ],
+            38: [
+                {ja: "掛かります（かかります）", id: "memerlukan (uang, waktu)"}, {ja: "楽しみます（たのしみます）", id: "menikmati"},
+                {ja: "遊びます（あそびます）", id: "bermain"}, {ja: "散歩（さんぽ）", id: "jalan-jalan"},
+                {ja: "泊まります（とまります）", id: "menginap"}, {ja: "利用（りよう）", id: "menggunakan ; penggunaan"},
+                {ja: "着きます（つきます）", id: "sampai, tiba"}, {ja: "席（せき）", id: "tempat duduk"},
+                {ja: "運転（うんてん）", id: "mengendarai"}, {ja: "引っ越します（ひっこします）", id: "pindah rumah"},
+                {ja: "晴れます（はれます）", id: "menjadi cerah"}, {ja: "混みます（こみます）", id: "macet, ramai, penuh"},
+                {ja: "撮ります（とります）", id: "mengambil foto, video"}, {ja: "飛行機（ひこうき）", id: "pesawat"},
+                {ja: "登ります（のぼります）", id: "mendaki"}, {ja: "通います（かよいます）", id: "pulang pergi (rutin, cth : kerja, sekolah, les)"},
+                {ja: "過ごします（すごします）", id: "menghabiskan waktu, melewati waktu"}, {ja: "連れます（つれます）", id: "mengajak pergi, mengantar"},
+                {ja: "寄ります（よります）", id: "mampir"}, {ja: "先日（せんじつ）", id: "beberapa hari yang lalu"},
+                {ja: "建物（たてもの）", id: "bangunan"}, {ja: "売り場（うりば）", id: "tempat penjualan"},
+                {ja: "向かいます（むかいます）", id: "menuju, menghadap"}, {ja: "迎えます（むかえます）", id: "menjemput, menyambut"},
+                {ja: "交通（こうつう）", id: "lalu lintas"}, {ja: "海外（かいがい）", id: "luar negeri"},
+                {ja: "旅行中（りょこうちゅう）", id: "saat sedang jalan jalan"}
+            ],
+            39: [
+                {ja: "驚きます（おどろきます）", id: "terkejut ; heran"}, {ja: "喜びます（よろこびます）", id: "bahagia"},
+                {ja: "感じます（かんじます）", id: "merasakan"}, {ja: "笑います（わらいます）", id: "tertawa, tersenyum"},
+                {ja: "怒ります（おこります）", id: "marah"}, {ja: "悩みます（なやみます）", id: "bingung memikirkan sesuatu yang sulit diputuskan"},
+                {ja: "落ち着きます（おちつきます）", id: "menjadi tenang"}, {ja: "気に入ります（きにいります）", id: "suka; berkenan (di hati)"},
+                {ja: "面白い（おもしろい）", id: "menarik, lucu"}, {ja: "凄い（すごい）", id: "hebat"},
+                {ja: "つまらない", id: "tidak menarik, membosankan"}, {ja: "おかしい", id: "aneh (lucu, janggal)"},
+                {ja: "大人しい（おとなしい）", id: "pendiam (dalam artian positif)"}, {ja: "親しい（したしい）", id: "akrab, ramah"},
+                {ja: "素晴らしい（すばらしい）", id: "luar biasa"}, {ja: "ひどい", id: "jahat"},
+                {ja: "かっこいい", id: "keren"}, {ja: "楽（らく）", id: "enteng, mudah"},
+                {ja: "立派（りっぱ）", id: "hebat; luar biasa"}, {ja: "もったいない", id: "sayang untuk disia-siakan"},
+                {ja: "羨ましい（うらやましい）", id: "iri hati"}, {ja: "大好き（だいすき）", id: "sangat suka"},
+                {ja: "意外（いがい）", id: "di luar dugaan"}, {ja: "不思議（ふしぎ）", id: "aneh; ajaib (tidak bisa dijelaskan)"},
+                {ja: "派手（はで）", id: "mencolok; meriah"}, {ja: "嫌（いや）", id: "tidak suka; enggan; benci"},
+                {ja: "期待（きたい）", id: "harapan, ekspektasi"}
+            ],
+            40: [
+                {ja: "量（りょう）", id: "jumlah"}, {ja: "様々（さまざま）", id: "berbagai"},
+                {ja: "両方（りょうほう）", id: "keduanya"}, {ja: "別（べつ）", id: "berbeda, yang lain"},
+                {ja: "薄い（うすい）", id: "tipis ; hambar (rasanya kurang kuat)"}, {ja: "細かい（こまかい）", id: "kecil-kecil; rinci; teliti sampai hal kecil"},
+                {ja: "浅い（あさい）", id: "dangkal"}, {ja: "部分（ぶぶん）", id: "bagian"},
+                {ja: "硬い（かたい）", id: "keras (benda padat — logam, batu)"}, {ja: "柔らかい（やわらかい）", id: "lembut, lembek"},
+                {ja: "濃い（こい）", id: "pekat"}, {ja: "厚い（あつい）", id: "tebal"},
+                {ja: "太い（ふとい）", id: "tebal"}, {ja: "全体（ぜんたい）", id: "keseluruhan"},
+                {ja: "質（しつ）", id: "kualitas"}, {ja: "区別（くべつ）", id: "membedakan ; pembedaan"},
+                {ja: "選択（せんたく）", id: "pilihan"}, {ja: "欠点（けってん）", id: "kekurangan; kelemahan"},
+                {ja: "一流（いちりゅう）", id: "kelas satu; terkemuka (di suatu bidang)"}, {ja: "見本（みほん）", id: "contoh (barang); sampel"},
+                {ja: "比較（ひかく）", id: "perbandingan; membandingkan"}, {ja: "高価（こうか）", id: "mahal (harganya tinggi)"},
+                {ja: "中古（ちゅうこ）", id: "bekas (barang bekas)"}, {ja: "実物（じつぶつ）", id: "barang aslinya ; wujud nyatanya (bukan gambar atau contoh)"},
+                {ja: "大量（たいりょう）", id: "dalam jumlah besar; banyak sekali"}, {ja: "単純（たんじゅん）", id: "sederhana; simpel"},
+                {ja: "複数（ふくすう）", id: "lebih dari satu; beberapa"}
+            ],
+            41: [
+                {ja: "習います（ならいます）", id: "belajar dari guru"}, {ja: "泳ぎます（およぎます）", id: "berenang"},
+                {ja: "歌手（かしゅ）", id: "penyanyi"}, {ja: "道具（どうぐ）", id: "alat; perkakas"},
+                {ja: "水泳（すいえい）", id: "renang"}, {ja: "踊ります（おどります）", id: "menari"},
+                {ja: "描きます（かきます）", id: "menggambar"}, {ja: "投げます（なげます）", id: "melempar"},
+                {ja: "学びます（まなびます）", id: "menuntut ilmu"}, {ja: "教わります（おそわります）", id: "diajarkan"},
+                {ja: "上手い（うまい）", id: "jago"}, {ja: "弾く（ひく）", id: "memainkan (piano, gitar, dll.)"},
+                {ja: "漫画（まんが）", id: "komik; manga"}, {ja: "大会（たいかい）", id: "turnamen; kompetisi; pertemuan besar"},
+                {ja: "工夫（くふう）", id: "mengakali ; cara yang dipikirkan supaya lebih baik"}, {ja: "仲間（なかま）", id: "teman; rekan (satu kelompok)"},
+                {ja: "読書（どくしょ）", id: "baca buku"}, {ja: "ぺらぺら", id: "lancar; fasih (bicara bahasa asing)"},
+                {ja: "折り紙（おりがみ）", id: "origami; seni melipat kertas"}, {ja: "苦労（くろう）", id: "susah payah; kesulitan (yang dijalani)"},
+                {ja: "バスケットボール", id: "bola basket"}, {ja: "訓練（くんれん）", id: "latihan; pelatihan"},
+                {ja: "進歩（しんぽ）", id: "kemajuan; perkembangan ke arah lebih baik"}, {ja: "登山（とざん）", id: "mendaki gunung"},
+                {ja: "卓球（たっきゅう）", id: "tenis meja; pingpong"}, {ja: "体操（たいそう）", id: "senam"},
+                {ja: "ハイキング", id: "hiking; jalan-jalan mendaki bukit/gunung"}
+            ]
+        };
+
+        // VARIABEL FLASHCARD
+        let currentQueue = [];
+        let reviewQueue = [];
+        let historyStack = [];
+        let currentIndex = 0;
+        let isFlipped = false;
+        let round = 1;
+        let activeDay = 1;
+        let currentAudioText = "";
+        let isTransitioning = false;
+
+        // VARIABEL AUTO PLAY
+        let isAutoPlaying = false;
+        let autoPlayTimer = null;
+
+        // BIKIN TOMBOL 70 HARI
+        const grid = document.getElementById("day-grid");
+        for (let i = 1; i <= 70; i++) {
+            const btn = document.createElement("button");
+            btn.innerText = `Day ${i}`;
+            if (kotobaData[i]) {
+                btn.className = "day-btn day-active";
+                btn.onclick = () => startSesi(i);
+            } else {
+                btn.className = "day-btn day-locked";
+                btn.title = "Belum ada data";
+            }
+            grid.appendChild(btn);
+        }
+
+        // FUNGSI SUARA JEPANG (TEXT TO SPEECH)
+        function speakJapanese(text, event) {
+            if (event) event.stopPropagation();
+            if (!('speechSynthesis' in window) || !text) return;
+            
+            window.speechSynthesis.cancel();
+            let cleanText = text.split("※")[0].trim();
+            
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'ja-JP';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function startSesi(dayNumber) {
+            stopAutoPlay();
+            activeDay = dayNumber;
+            currentQueue = [...kotobaData[dayNumber]];
+            reviewQueue = [];
+            historyStack = [];
+            currentIndex = 0;
+            round = 1;
+            isFlipped = false;
+            
+            document.getElementById("flashcard").classList.remove("is-flipped");
+            document.getElementById("current-day-title").innerText = `Day ${dayNumber}`;
+            document.getElementById("menu-view").style.display = "none";
+            document.getElementById("flashcard-view").style.display = "flex";
+            document.getElementById("controls").style.display = "flex";
+            document.getElementById("autoplay-panel").style.display = "inline-flex";
+            
+            renderCardContent();
+        }
+
+        function backToMenu() {
+            stopAutoPlay();
+            window.speechSynthesis.cancel();
+            document.getElementById("menu-view").style.display = "flex";
+            document.getElementById("flashcard-view").style.display = "none";
+        }
+
+        function updateCard() {
+            // Jika kartu sedang menghadap belakang (terbuka), tutup dulu sebelum ganti teks
+            // agar jawaban kata berikutnya tidak bocor/terlihat sekilas saat animasi membalik
+            if (isFlipped) {
+                isTransitioning = true;
+                document.getElementById("flashcard").classList.remove("is-flipped");
+                isFlipped = false;
+                
+                setTimeout(() => {
+                    renderCardContent();
+                    isTransitioning = false;
+                }, 220); // Tunggu kartu berputar melewati sudut 90 derajat (tertutup)
+            } else {
+                renderCardContent();
+            }
+        }
+
+        function renderCardContent() {
+            if (currentIndex >= currentQueue.length) {
+                if (reviewQueue.length > 0) {
+                    stopAutoPlay();
+                    currentQueue = [...reviewQueue];
+                    reviewQueue = [];
+                    currentIndex = 0;
+                    historyStack = [];
+                    round++;
+                    alert("Sesi pengulangan untuk kata yang 'Belum' diingat!");
+                } else {
+                    stopAutoPlay();
+                    document.getElementById("card-front").innerText = "🎉 Selesai!";
+                    document.getElementById("card-back").innerHTML = `<div class="arti-indo">Day ${activeDay} Tuntas!</div>`;
+                    document.getElementById("status-text").innerText = "Semua kosakata berhasil dihafal!";
+                    document.getElementById("controls").style.display = "none";
+                    document.getElementById("autoplay-panel").style.display = "none";
+                    document.getElementById("flashcard").classList.remove("is-flipped");
+                    isFlipped = false;
+                    return;
+                }
+            }
+
+            // MENGOLAH DATA UNTUK KANJI DAN CARA BACA
+            let rawJa = currentQueue[currentIndex].ja;
+            let artiId = currentQueue[currentIndex].id;
+            
+            let teksDepan = rawJa; 
+            let teksBacaan = "";
+
+            if (rawJa.includes("（") && rawJa.includes("）")) {
+                let parts = rawJa.split("（");
+                teksDepan = parts[0].trim();
+                teksBacaan = parts[1].replace("）", "").trim();
+            } else if (rawJa.includes("(") && rawJa.includes(")")) {
+                let parts = rawJa.split("(");
+                teksDepan = parts[0].trim();
+                teksBacaan = parts[1].replace(")", "").trim();
+            }
+
+            currentAudioText = teksBacaan !== "" ? teksBacaan : teksDepan;
+
+            // TAMPILKAN KE KARTU
+            document.getElementById("card-front").innerText = teksDepan;
+            
+            if (teksBacaan !== "") {
+                document.getElementById("card-back").innerHTML = `
+                    <div class="bacaan-wrapper">
+                        <div class="bacaan-jepang">${teksBacaan}</div>
+                        <button class="btn-speak" onclick="speakJapanese(currentAudioText, event)" title="Dengarkan suara">🔊</button>
+                    </div>
+                    <div class="arti-indo">${artiId}</div>
+                `;
+            } else {
+                document.getElementById("card-back").innerHTML = `
+                    <div class="bacaan-wrapper">
+                        <div class="arti-indo">${artiId}</div>
+                        <button class="btn-speak" onclick="speakJapanese(currentAudioText, event)" title="Dengarkan suara">🔊</button>
+                    </div>
+                `;
+            }
+            
+            // UPDATE STATUS TEKS
+            let statusText = `Putaran ${round} | Kata ${currentIndex + 1} dari ${currentQueue.length}`;
+            if (reviewQueue.length > 0) statusText += ` (${reviewQueue.length} ngulang)`;
+            document.getElementById("status-text").innerText = statusText;
+        }
+
+        function flipCard() {
+            if (isTransitioning) return;
+            if (currentIndex >= currentQueue.length && reviewQueue.length === 0) return;
+            isFlipped = !isFlipped;
+            document.getElementById("flashcard").classList.toggle("is-flipped", isFlipped);
+            
+            if (isFlipped) {
+                speakJapanese(currentAudioText);
+            }
+        }
+
+        function manualFlip() {
+            stopAutoPlay();
+            flipCard();
+        }
+
+        function markIngat() {
+            if (isTransitioning) return;
+            stopAutoPlay();
+            if (currentIndex >= currentQueue.length) return;
+            historyStack.push({ word: currentQueue[currentIndex], status: 'ingat' });
+            currentIndex++;
+            updateCard();
+        }
+
+        function markBelum() {
+            if (isTransitioning) return;
+            stopAutoPlay();
+            if (currentIndex >= currentQueue.length) return;
+            historyStack.push({ word: currentQueue[currentIndex], status: 'belum' });
+            reviewQueue.push(currentQueue[currentIndex]);
+            currentIndex++;
+            updateCard();
+        }
+
+        function goBack() {
+            if (isTransitioning) return;
+            stopAutoPlay();
+            if (historyStack.length === 0) {
+                alert("Ini adalah kata pertama, tidak bisa kembali.");
+                return;
+            }
+            const lastAction = historyStack.pop();
+            if (lastAction.status === 'belum') {
+                reviewQueue.pop(); 
+            }
+            currentIndex--;
+            updateCard();
+        }
+
+        // FUNGSI AUTO PLAY
+        function toggleAutoPlay() {
+            if (isAutoPlaying) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        function startAutoPlay() {
+            if (currentIndex >= currentQueue.length) return;
+            isAutoPlaying = true;
+            const btnPlay = document.getElementById("btn-play");
+            btnPlay.innerText = "⏸ Pause";
+            btnPlay.classList.add("playing");
+            runAutoPlayStep();
+        }
+
+        function stopAutoPlay() {
+            isAutoPlaying = false;
+            clearTimeout(autoPlayTimer);
+            const btnPlay = document.getElementById("btn-play");
+            if (btnPlay) {
+                btnPlay.innerText = "▶ Play";
+                btnPlay.classList.remove("playing");
+            }
+        }
+
+        function changeSpeed() {
+            if (isAutoPlaying) {
+                clearTimeout(autoPlayTimer);
+                runAutoPlayStep();
+            }
+        }
+
+        function runAutoPlayStep() {
+            if (!isAutoPlaying) return;
+            const delay = parseInt(document.getElementById("speed-select").value);
+
+            autoPlayTimer = setTimeout(() => {
+                if (!isAutoPlaying) return;
+
+                if (!isFlipped) {
+                    flipCard();
+                    runAutoPlayStep();
+                } else {
+                    currentIndex++;
+                    if (currentIndex >= currentQueue.length) {
+                        currentIndex = 0;
+                    }
+                    updateCard();
+                    runAutoPlayStep();
+                }
+            }, delay);
+        }
+    </script>
+</body>
+</html>
