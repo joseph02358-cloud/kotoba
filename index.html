@@ -87,6 +87,15 @@
         .bunpou-level-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
         .bunpou-level-btn { padding: 8px 18px; font-size: 14px; font-weight: bold; border-radius: 20px; border: 2px solid #1B233D; background-color: #FAF6EE; color: #1B233D; cursor: pointer; box-shadow: none; transition: 0.15s; }
         .bunpou-level-btn.active { background-color: #1B233D; color: #E5D9C3; }
+        .bunpou-topbar { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 10px; }
+        .btn-home-arrow { margin-bottom: 0; padding: 8px 14px; font-size: 18px; line-height: 1; }
+        .bunpou-menu-wrapper { position: relative; }
+        .bunpou-menu-toggle { background-color: #1B233D; color: #E5D9C3; padding: 8px 14px; font-size: 18px; line-height: 1; border-radius: 8px; box-shadow: 0 4px 8px rgba(27,35,61,0.12); }
+        .bunpou-dropdown-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 230px; background-color: #FAF6EE; border: 2px solid #1B233D; border-radius: 12px; padding: 6px; box-shadow: 0 10px 24px rgba(27,35,61,0.18); z-index: 100; flex-direction: column; gap: 4px; }
+        .bunpou-dropdown-menu.open { display: flex; }
+        .bunpou-dropdown-item { width: 100%; text-align: left; background-color: transparent; color: #1B233D; padding: 10px 14px; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: none; }
+        .bunpou-dropdown-item:hover { background-color: #EFE6D5; opacity: 1; }
+        .bunpou-dropdown-item.active { background-color: #1B233D; color: #E5D9C3; }
         .bunpou-list { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 12px; }
         .bunpou-title-btn { width: 100%; text-align: left; background-color: #FAF6EE; color: #1B233D; border: 1px solid #D3C6AF; padding: 14px 18px; border-radius: 10px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 6px rgba(27,35,61,0.06); cursor: pointer; transition: 0.15s; }
         .bunpou-title-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -137,6 +146,16 @@
         .fc-top-bar .btn-menu { margin-bottom: 0; }
         .btn-preview-switch { background-color: #FAF6EE; color: #1B233D; border: 1px solid #1B233D; padding: 8px 14px; font-size: 14px; border-radius: 8px; box-shadow: none; }
 
+
+
+        /* REVIEW N4 KOTOBA GRID */
+        .n4-cat-grid { display: none; flex-direction: column; gap: 8px; width: 100%; max-width: 600px; margin-top: 16px; margin-bottom: 24px; }
+        .n4-cat-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background-color: #FAF6EE; color: #1B233D; border: 1.5px solid #D3C6AF; border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 6px rgba(27,35,61,0.06); transition: 0.15s; box-sizing: border-box; }
+        .n4-cat-btn:hover { background-color: #EFE6D5; border-color: #1B233D; }
+        .n4-cat-btn.completed { background-color: #E7F0EA; border-color: #3B5E4C; }
+        .n4-cat-meta { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .n4-cat-count { font-size: 12px; color: #5A5346; background: #EFE6D5; padding: 2px 9px; border-radius: 10px; font-weight: 600; }
+        .n4-cat-done { font-size: 11px; color: #FAF6EE; background: #3B5E4C; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
 
         /* BELUM INGAT REVIEW BOX */
         .belum-review-box { width: 100%; max-width: 560px; margin: 18px auto 24px auto; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
@@ -227,14 +246,20 @@
 
     <!-- HALAMAN DAFTAR BUNPOU (HANYA JUDUL) -->
     <div id="bunpou-list-view">
-        <button class="btn-menu" onclick="goHome()">← Kembali ke Home</button>
-        <h1 style="margin: 5px 0 12px 0;">Bunpou</h1>
-        <div class="bunpou-level-tabs">
-            <button class="bunpou-level-btn active" id="tab-bunpou-n3" onclick="switchBunpouLevel('N3')">N3 (70)</button>
-            <button class="bunpou-level-btn" id="tab-bunpou-n4" onclick="switchBunpouLevel('N4')">N4 / Dasar (188)</button>
-            <button class="bunpou-level-btn" id="tab-bunpou-partikel" onclick="switchBunpouLevel('Partikel')">Partikel (52)</button>
-            <button class="bunpou-level-btn" id="tab-bunpou-katakerja" onclick="switchBunpouLevel('KataKerja')">Perubahan Kata Kerja (21)</button>
+        <div class="bunpou-topbar">
+            <button class="btn-menu btn-home-arrow" onclick="goHome()" aria-label="Kembali ke Home" title="Kembali ke Home">←</button>
+            <div class="bunpou-menu-wrapper" id="bunpou-menu-wrapper">
+                <button class="bunpou-menu-toggle" id="bunpou-menu-toggle" onclick="toggleBunpouMenu(event)" aria-label="Menu Kategori Bunpou" aria-expanded="false">☰</button>
+                <div class="bunpou-dropdown-menu" id="bunpou-dropdown-menu">
+                    <button class="bunpou-dropdown-item active" id="tab-bunpou-n3" onclick="switchBunpouLevel('N3')">N3 (70)</button>
+                    <button class="bunpou-dropdown-item" id="tab-bunpou-n4" onclick="switchBunpouLevel('N4')">N4 / Dasar (188)</button>
+                    <button class="bunpou-dropdown-item" id="tab-bunpou-partikel" onclick="switchBunpouLevel('Partikel')">Partikel (52)</button>
+                    <button class="bunpou-dropdown-item" id="tab-bunpou-katakerja" onclick="switchBunpouLevel('KataKerja')">Perubahan Kata Kerja (21)</button>
+                </div>
+            </div>
         </div>
+        <h1 style="margin: 4px 0 4px 0;">Bunpou</h1>
+        <div id="bunpou-active-subtitle" style="font-size: 14px; font-weight: 600; color: #6B6356; margin-bottom: 10px;">N3 (70)</div>
         <div class="kotoba-progress-info">
             <span id="bunpou-progress-text">Paham: 0 / 48 Materi</span>
             <button class="btn-reset-progress" onclick="resetBunpouProgress()">Reset Progres</button>
@@ -250,9 +275,18 @@
 
     <!-- TAMPILAN MENU KOTOBA -->
     <div id="menu-view">
-        <button class="btn-menu" onclick="goHome()">← Kembali ke Home</button>
-        <h1 style="margin: 5px 0;">Pilih Sesi Belajar</h1>
-        <p style="margin-top: 5px;">Target: 70 Hari</p>
+        <div class="bunpou-topbar">
+            <button class="btn-menu btn-home-arrow" onclick="goHome()" aria-label="Kembali ke Home" title="Kembali ke Home">←</button>
+            <div class="bunpou-menu-wrapper" id="kotoba-menu-wrapper">
+                <button class="bunpou-menu-toggle" id="kotoba-menu-toggle" onclick="toggleKotobaMenu(event)" aria-label="Menu Kategori Kotoba" aria-expanded="false">☰</button>
+                <div class="bunpou-dropdown-menu" id="kotoba-dropdown-menu">
+                    <button class="bunpou-dropdown-item active" id="tab-kotoba-n3" onclick="switchKotobaMode('N3')">N3 (70 Hari)</button>
+                    <button class="bunpou-dropdown-item" id="tab-kotoba-n4" onclick="switchKotobaMode('N4')">Review N4 (26 Kategori)</button>
+                </div>
+            </div>
+        </div>
+        <h1 style="margin: 4px 0;">Pilih Sesi Belajar</h1>
+        <p id="kotoba-target-sub" style="margin-top: 4px;">Target: 70 Hari</p>
         <div class="kotoba-progress-info">
             <span id="kotoba-progress-text">Tuntas: 0 Hari</span>
             <button class="btn-reset-progress" onclick="resetKotobaProgress()">Reset Progres</button>
@@ -263,9 +297,9 @@
         </div>
         <div id="kotoba-search-results"></div>
         <div class="grid-container" id="day-grid"></div>
+        <div class="n4-cat-grid" id="n4-kotoba-grid"></div>
         <div class="belum-review-box" id="belum-review-box">
             <button class="btn-belum-start" id="btn-start-belum" onclick="startSesi('BELUM')">📖 Belum Ingat <span class="belum-count-tag" id="belum-count-badge">0</span></button>
-            <button class="btn-belum-list" onclick="openKotobaPreview('BELUM')">Daftar</button>
             <button class="btn-belum-clear" onclick="clearBelumWords()" title="Hapus daftar Belum Ingat">🗑</button>
         </div>
     </div>
@@ -3761,6 +3795,791 @@
             ]
         };
 
+        // DATA REVIEW N4 KOTOBA (26 KATEGORI)
+        const kotobaN4Categories = [
+            { id: 1, name: "Kata Kerja Intransitif（自動詞）" },
+            { id: 2, name: "Kata Kerja Transitif（他動詞）" },
+            { id: 3, name: "Kata Benda +する（する動詞）" },
+            { id: 4, name: "Kata Sifat-i（い形容詞）" },
+            { id: 5, name: "Tingkat & Derajat（程度）" },
+            { id: 6, name: "Kata Sifat-na（な形容詞）" },
+            { id: 7, name: "Keluarga（家族）" },
+            { id: 8, name: "Orang & Profesi（人・職業）" },
+            { id: 9, name: "Nama Tempat（国・地名）" },
+            { id: 10, name: "Tempat（場所）" },
+            { id: 11, name: "Elektronik（電化製品）" },
+            { id: 12, name: "Kendaraan（乗り物）" },
+            { id: 13, name: "Sehari-hari（日用品）" },
+            { id: 14, name: "Posisi & Arah（位置）" },
+            { id: 15, name: "Alam, Cuaca & Hewan（自然・天気・動物）" },
+            { id: 16, name: "Makanan & Minuman（食べ物・飲み物）" },
+            { id: 17, name: "Waktu（時間）" },
+            { id: 18, name: "Sekolah（学校）" },
+            { id: 19, name: "Benda & Hal（物・こと）" },
+            { id: 20, name: "Dapur（台所）" },
+            { id: 21, name: "Pakaian（服・小物）" },
+            { id: 22, name: "Kalender（暦）" },
+            { id: 23, name: "Frekuensi（頻度）" },
+            { id: 24, name: "Kata Keterangan（副詞）" },
+            { id: 25, name: "Hiburan & Olahraga（趣味・スポーツ）" },
+            { id: 26, name: "Warna（色）" }
+        ];
+
+        const kotobaN4Data = {
+            1: [
+                {ja: "泣きます（なきます）", id: "menangis", note: "Kamus: 泣く · て: 泣いて"},
+                {ja: "行きます（いきます）", id: "pergi", note: "Kamus: 行く · て: 行って\nContoh: あちらへ行きます。 = Pergi ke sana."},
+                {ja: "立ちます（たちます）", id: "berdiri", note: "Kamus: 立つ · て: 立って"},
+                {ja: "来ます（きます）", id: "datang", note: "Kamus: 来る · て: 来て\nContoh: こちらへ来ます。 = Datang ke sini.\nRelevan: やってきます = datang (mendekat)"},
+                {ja: "座ります（すわります）", id: "duduk", note: "Kamus: 座る · て: 座って\n※ Umum, termasuk duduk di lantai."},
+                {ja: "乗ります（のります）", id: "naik (kendaraan)", note: "Kamus: 乗る · て: 乗って\nContoh: バスに乗ります。 = Naik bus."},
+                {ja: "帰ります（かえります）", id: "pulang", note: "Kamus: 帰る · て: 帰って\nContoh: うちへ帰ります。 = Pulang ke rumah.\nRelevan: 日帰り（ひがえり）= pergi-pulang sehari"},
+                {ja: "あります", id: "ada (benda mati)", note: "Kamus: ある · て: あって\nContoh: つくえの上に本があります。 = Ada buku di atas meja."},
+                {ja: "います", id: "ada (benda hidup)", note: "自動詞 · Intransitif\nKamus: いる · て: いて\nContoh: ねこと犬がいます。 = Ada kucing dan anjing."},
+                {ja: "疲れます（つかれます）", id: "menjadi lelah, capek", note: "Kamus: 疲れる · て: 疲れて"},
+                {ja: "聞こえます（きこえます）", id: "terdengar", note: "Kamus: 聞こえる · て: 聞こえて"},
+                {ja: "頑張ります（がんばります）", id: "berusaha, semangat", note: "Kamus: 頑張る · て: 頑張って"},
+                {ja: "答えます（こたえます）", id: "menjawab", note: "Kamus: 答える · て: 答えて"},
+                {ja: "歩きます（あるきます）", id: "berjalan", note: "Kamus: 歩く · て: 歩いて\nContoh: ゆっくり歩いています。 = Sedang berjalan pelan-pelan.\nRelevan: 歩き回ります（あるきまわります）= berjalan berkeliling"},
+                {ja: "走ります（はしります）", id: "lari", note: "Kamus: 走る · て: 走って\nContoh: 公園を走っています。 = Sedang berlari di taman.\nRelevan: 走り出します（はしりだします）= mulai berlari; mulai melaju"},
+                {ja: "終わります（おわります）", id: "selesai, berakhir", note: "Kamus: 終わる · て: 終わって\n※ Kegiatan atau waktu berakhir."},
+                {ja: "住みます（すみます）", id: "tinggal", note: "Kamus: 住む · て: 住んで"},
+                {ja: "分かります（わかります）", id: "mengerti", note: "Kamus: 分かる · て: 分かって"},
+                {ja: "入ります（はいります）", id: "masuk", note: "Kamus: 入る · て: 入って\nContoh: 部屋に入ります。 = Masuk ke kamar."},
+                {ja: "出ます（でます）", id: "keluar", note: "Kamus: 出る · て: 出て\nContoh: 部屋から出ます。 = Keluar dari kamar."},
+                {ja: "働きます（はたらきます）", id: "bekerja", note: "Kamus: 働く · て: 働いて\nContoh: 会社で働いています。 = Sedang bekerja di kantor."},
+                {ja: "会いたい（あいたい）", id: "ingin bertemu"}
+            ], 2: [
+                {ja: "思います（おもいます）", id: "berpikir, berpendapat, mengira", note: "Kamus: 思う · て: 思って"},
+                {ja: "考えます（かんがえます）", id: "berpikir", note: "Kamus: 考える · て: 考えて"},
+                {ja: "引きます（ひきます）", id: "menarik", note: "Kamus: 引く · て: 引いて\n※ Bisa juga berarti \"mengurangi\" dalam matematika\n※ Bisa juga \"menarik garis\" dalam artian menulis garis\nContoh: ドアを引きます。 = Menarik pintu.\nRelevan: 線を引きます（せんをひきます）= menulis garis · 引きつけます（ひきつけます）= menarik (perhatian)"},
+                {ja: "洗います（あらいます）", id: "mencuci", note: "Kamus: 洗う · て: 洗って"},
+                {ja: "聞きます（ききます）", id: "mendengar; bertanya", note: "Kamus: 聞く · て: 聞いて\nContoh: 音を聞いています。 = Sedang mendengarkan suara.\nRelevan: 聴きます（ききます）= mendengarkan (musik, ceramah) dengan saksama · 聞き取ります（ききとります）= menangkap (ucapan yang didengar)"},
+                {ja: "押します（おします）", id: "menekan, mendorong", note: "Kamus: 押す · て: 押して\nContoh: ドアを押します。 = Mendorong pintu.\nRelevan: 押し込みます（おしこみます）= menjejalkan; mendorong masuk"},
+                {ja: "忘れます（わすれます）", id: "lupa", note: "Kamus: 忘れる · て: 忘れて"},
+                {ja: "取ります（とります）", id: "mengambil", note: "Kamus: 取る · て: 取って\nContoh: たなから本を取ります。 = Mengambil buku dari rak."},
+                {ja: "置きます（おきます）", id: "menaruh", note: "Kamus: 置く · て: 置いて\nContoh: つくえの上に置きます。 = Menaruh di atas meja."},
+                {ja: "話します（はなします）", id: "berbicara", note: "Kamus: 話す · て: 話して\nContoh: 友だちと話しています。 = Sedang berbicara dengan teman."},
+                {ja: "言います（いいます）", id: "mengatakan", note: "Kamus: 言う · て: 言って\nContoh: 「ありがとう」と言います。 = Mengatakan \"terima kasih\".\nRelevan: 言い出します（いいだします）= mulai mengatakan; mengungkapkan"},
+                {ja: "読みます（よみます）", id: "membaca", note: "Kamus: 読む · て: 読んで\nContoh: 本を読んでいます。 = Sedang membaca buku.\nRelevan: 読み出します（よみだします）= mulai membaca"},
+                {ja: "書きます（かきます）", id: "menulis", note: "Kamus: 書く · て: 書いて\nContoh: 手紙を書いています。 = Sedang menulis surat.\nRelevan: 下書き（したがき）= draf; coretan awal · 書き出します（かきだします）= menuliskan (daftar)"},
+                {ja: "拾います（ひろいます）", id: "memungut", note: "Kamus: 拾う · て: 拾って\nContoh: ごみを拾います。 = Memungut sampah."},
+                {ja: "見ます（みます）", id: "melihat, menonton", note: "Kamus: 見る · て: 見て\nContoh: 遠くを見ています。 = Sedang melihat ke kejauhan."},
+                {ja: "送ります（おくります）", id: "mengirim, mengantar", note: "Kamus: 送る · て: 送って\nRelevan: 見送り（みおくり）= mengantar kepergian seseorang"},
+                {ja: "買います（かいます）", id: "membeli", note: "他動詞 · Transitif\nKamus: 買う · て: 買って\nContoh: お店で買います。 = Membeli di toko."},
+                {ja: "売ります（うります）", id: "menjual", note: "Kamus: 売る · て: 売って\nContoh: お店で売ります。 = Menjual di toko."},
+                {ja: "覚えます（おぼえます）", id: "mengingat", note: "Kamus: 覚える · て: 覚えて"},
+                {ja: "着ます（きます）", id: "memakai (pakaian)", note: "Kamus: 着る · て: 着て\nContoh: 服を着ています。 = Sedang memakai baju."},
+                {ja: "出します（だします）", id: "mengeluarkan", note: "Kamus: 出す · て: 出して\nRelevan: 出し合います（だしあいます）= saling mengemukakan (pendapat); patungan (uang)"},
+                {ja: "あげます", id: "memberikan (kepada orang lain)", note: "Kamus: あげる · て: あげて"},
+                {ja: "食べます（たべます）", id: "makan", note: "Kamus: 食べる · て: 食べて\nContoh: ごはんを食べています。 = Sedang makan nasi."},
+                {ja: "もらいます", id: "menerima (dari orang)", note: "Kamus: もらう · て: もらって"},
+                {ja: "くれます", id: "memberi (kepada saya / pihak saya)", note: "Kamus: くれる · て: くれて"},
+                {ja: "飲みます（のみます）", id: "minum", note: "Kamus: 飲む · て: 飲んで\nContoh: 水を飲んでいます。 = Sedang minum air."},
+                {ja: "知ります（しります）", id: "tahu, mengetahui", note: "Kamus: 知る · て: 知って\n※ Pada percakapan 知る hanya digunakan dalam 2 bentuk :\n知っています ✅\n知らない ✅\n知る ❌\n知っていない ❌\n知る juga bisa digunakan kalau digabungkan dengan bunpou tertentu, tapi tidak bisa berdiri sendiri\nContoh: あの人を知っています。 = Kenal orang itu."},
+                {ja: "切ります（きります）", id: "memotong", note: "Kamus: 切る · て: 切って"},
+                {ja: "捨てます（すてます）", id: "membuang", note: "Kamus: 捨てる · て: 捨てて\n＞＜・拾う（ひろう）- memungut\nContoh: ごみを捨てます。 = Membuang sampah.\nRelevan: 投げ捨てます（なげすてます）= membuang dengan melempar (begitu saja)"},
+                {ja: "借ります（かります）", id: "meminjam", note: "Kamus: 借りる · て: 借りて\nContoh: 友だちに本を借ります。 = Meminjam buku dari teman."},
+                {ja: "貸します（かします）", id: "meminjamkan", note: "Kamus: 貸す · て: 貸して\nContoh: 友だちに本を貸します。 = Meminjamkan buku kepada teman."},
+                {ja: "作った（つくった）", id: "membuat"}
+            ], 3: [
+                {ja: "チャージ", id: "charge, mengisi ulang daya", note: "＋する\nKamus: チャージする · ます: チャージします · て: チャージして"},
+                {ja: "アクセス", id: "akses", note: "＋する\nKamus: アクセスする · ます: アクセスします · て: アクセスして"},
+                {ja: "チャレンジ", id: "challenge, tantangan", note: "＋する\nKamus: チャレンジする · ます: チャレンジします · て: チャレンジして\nRelevan: チャレンジする = mencoba tantangan"},
+                {ja: "アドバイス", id: "saran, advice", note: "＋する\nKamus: アドバイスする · ます: アドバイスします · て: アドバイスして\nRelevan: アドバイスする = memberi saran"},
+                {ja: "入学（にゅうがく）", id: "masuk ke sekolah", note: "自動詞 · Intransitif | ＋する\nKamus: 入学する · ます: 入学します · て: 入学して"},
+                {ja: "電話（でんわ）", id: "telepon", note: "＋する\nKamus: 電話する · ます: 電話します · て: 電話して"},
+                {ja: "勉強（べんきょう）", id: "belajar", note: "＋する\nKamus: 勉強する · ます: 勉強します · て: 勉強して\nContoh: 日本語を勉強しています。 = Sedang belajar bahasa Jepang."},
+                {ja: "卒業（そつぎょう）", id: "lulus sekolah", note: "自動詞 · Intransitif | ＋する\nKamus: 卒業する · ます: 卒業します · て: 卒業して"},
+                {ja: "工事（こうじ）", id: "pekerjaan konstruksi; proyek (perbaikan jalan, gedung)", note: "＋する\nKamus: 工事する · ます: 工事します · て: 工事して"},
+                {ja: "結婚（けっこん）", id: "pernikahan", note: "＋する\nKamus: 結婚する · ます: 結婚します · て: 結婚して"},
+                {ja: "仕事（しごと）", id: "pekerjaan", note: "自動詞 · Intransitif | ＋する\nKamus: 仕事する · ます: 仕事します · て: 仕事して\nRelevan: 仕事する（しごとする）= bekerja"},
+                {ja: "会話（かいわ）", id: "percakapan", note: "自動詞 · Intransitif | ＋する\nKamus: 会話する · ます: 会話します · て: 会話して\nRelevan: 会話する（かいわする）= bercakap-cakap"},
+                {ja: "会議（かいぎ）", id: "rapat, meeting", note: "＋する\nKamus: 会議する · ます: 会議します · て: 会議して\nRelevan: 会議する（かいぎする）= mengadakan rapat"},
+                {ja: "リサイクル", id: "daur ulang (recycle)", note: "他動詞 · Transitif | ＋する\nKamus: リサイクルする · ます: リサイクルします · て: リサイクルして\nRelevan: リサイクルする = mendaur ulang"},
+                {ja: "予定（よてい）", id: "rencana (schedule)", note: "他動詞 · Transitif | ＋する\nKamus: 予定する · ます: 予定します · て: 予定して\nRelevan: 予定する（よていする）= merencanakan"},
+                {ja: "ノック", id: "mengetuk", note: "＋する\nKamus: ノックする · ます: ノックします · て: ノックして"},
+                {ja: "キャンセル", id: "cancel, membatalkan", note: "他動詞 · Transitif | ＋する\nKamus: キャンセルする · ます: キャンセルします · て: キャンセルして"},
+                {ja: "花見（はなみ）", id: "pergi melihat bunga", note: "＋する\nKamus: 花見する · ます: 花見します · て: 花見して"},
+                {ja: "チェック", id: "check", note: "＋する\nKamus: チェックする · ます: チェックします · て: チェックして\nRelevan: チェックする = memeriksa"},
+                {ja: "約束（やくそく）", id: "janji", note: "他動詞 · Transitif | ＋する\nKamus: 約束する · ます: 約束します · て: 約束して\nRelevan: 約束する（やくそくする）= berjanji"},
+                {ja: "予約（よやく）", id: "booking, reservasi", note: "他動詞 · Transitif | ＋する\nKamus: 予約する · ます: 予約します · て: 予約して\nRelevan: 予約する（よやくする）= memesan tempat"},
+                {ja: "プリント", id: "print, mencetak", note: "＋する\nKamus: プリントする · ます: プリントします · て: プリントして"},
+                {ja: "プレゼント", id: "hadiah", note: "＋する\nKamus: プレゼントする · ます: プレゼントします · て: プレゼントして\nRelevan: プレゼントする = memberi hadiah"},
+                {ja: "コピー", id: "copy", note: "＋する\nKamus: コピーする · ます: コピーします · て: コピーして\nRelevan: ダビング = menyalin rekaman (video, kaset) — bukan sulih suara"},
+                {ja: "サービス", id: "servis, pelayanan", note: "＋する\nKamus: サービスする · ます: サービスします · て: サービスして"},
+                {ja: "サイン", id: "tanda tangan", note: "＋する\nKamus: サインする · ます: サインします · て: サインして"},
+                {ja: "ミーティング", id: "rapat, meeting"},
+                {ja: "ミス", id: "kesalahan", note: "＋する\nKamus: ミスする · ます: ミスします · て: ミスして\nRelevan: ミスする = melakukan kesalahan"},
+                {ja: "ショッピング", id: "shopping", note: "＋する\nKamus: ショッピングする · ます: ショッピングします · て: ショッピングして"},
+                {ja: "リラックス", id: "rileks, relax", note: "＋する\nKamus: リラックスする · ます: リラックスします · て: リラックスして\nRelevan: リラックスする = bersantai"},
+                {ja: "スピーチ", id: "pidato"},
+                {ja: "ダウンロード", id: "download", note: "＋する\nKamus: ダウンロードする · ます: ダウンロードします · て: ダウンロードして"},
+                {ja: "食事（しょくじ）", id: "makan", note: "＋する\nKamus: 食事する · ます: 食事します · て: 食事して"},
+                {ja: "料理（りょうり）", id: "masakan", note: "＋する\nKamus: 料理する · ます: 料理します · て: 料理して\nRelevan: 料理する（りょうりする）= memasak"},
+                {ja: "デザイン", id: "desain", note: "＋する\nKamus: デザインする · ます: デザインします · て: デザインして"}
+            ], 4: [
+                {ja: "熱い（あつい）", id: "panas (benda)"},
+                {ja: "悪い（わるい）", id: "buruk"},
+                {ja: "良い（いい）", id: "bagus, baik"},
+                {ja: "広い（ひろい）", id: "luas"},
+                {ja: "狭い（せまい）", id: "sempit"},
+                {ja: "甘い（あまい）", id: "manis"},
+                {ja: "楽しい（たのしい）", id: "menyenangkan"},
+                {ja: "大きい（おおきい）", id: "besar"},
+                {ja: "小さい（ちいさい）", id: "kecil"},
+                {ja: "高い（たかい）", id: "tinggi, mahal"},
+                {ja: "辛い（からい）", id: "pedas"},
+                {ja: "安い（やすい）", id: "murah"},
+                {ja: "若い（わかい）", id: "muda"},
+                {ja: "暑い（あつい）", id: "panas (udara, cuaca)"},
+                {ja: "痛い（いたい）", id: "sakit; nyeri", note: "※ Rasa nyeri: 頭が痛い."},
+                {ja: "長い（ながい）", id: "panjang"},
+                {ja: "短い（みじかい）", id: "pendek"},
+                {ja: "寒い（さむい）", id: "dingin (udara, cuaca)"},
+                {ja: "暖かい（あたたかい）", id: "hangat (udara, cuaca)"},
+                {ja: "低い（ひくい）", id: "rendah"},
+                {ja: "温かい（あたたかい）", id: "hangat (benda)"},
+                {ja: "可愛い（かわいい）", id: "imut, lucu"},
+                {ja: "汚い（きたない）", id: "kotor"},
+                {ja: "新しい（あたらしい）", id: "baru"},
+                {ja: "弱い（よわい）", id: "lemah"},
+                {ja: "欲しい（ほしい）", id: "ingin, pengen"},
+                {ja: "古い（ふるい）", id: "tua, lama"},
+                {ja: "強い（つよい）", id: "kuat"},
+                {ja: "多い（おおい）", id: "banyak", note: "Relevan: 数多い（かずおおい）= banyak sekali"},
+                {ja: "涼しい（すずしい）", id: "sejuk"},
+                {ja: "近い（ちかい）", id: "dekat"},
+                {ja: "正しい（ただしい）", id: "benar"},
+                {ja: "少ない（すくない）", id: "sedikit"},
+                {ja: "遠い（とおい）", id: "jauh"},
+                {ja: "明るい（あかるい）", id: "terang"},
+                {ja: "暗い（くらい）", id: "gelap"},
+                {ja: "早い（はやい）", id: "cepat (waktu)"},
+                {ja: "速い（はやい）", id: "cepat (gerakan)"},
+                {ja: "重い（おもい）", id: "berat"},
+                {ja: "固い（かたい）", id: "keras (kokoh, tidak goyah — janji, kepala)"},
+                {ja: "苦い（にがい）", id: "pahit"},
+                {ja: "危ない（あぶない）", id: "bahaya"},
+                {ja: "冷たい（つめたい）", id: "dingin"},
+                {ja: "悲しい（かなしい）", id: "sedih"},
+                {ja: "遅い（おそい）", id: "lambat"},
+                {ja: "美しい（うつくしい）", id: "indah, cantik"},
+                {ja: "赤い（あかい）", id: "merah"},
+                {ja: "うるさい", id: "ribut, berisik"},
+                {ja: "青い（あおい）", id: "biru"},
+                {ja: "白い（しろい）", id: "putih"},
+                {ja: "黒い（くろい）", id: "hitam", note: "※ Kata sifat."}
+            ], 5: [
+                {ja: "いっぱい", id: "banyak, penuh", note: "自動詞 · Intransitif"},
+                {ja: "できるだけ", id: "semaksimal mungkin"},
+                {ja: "なるべく", id: "sebisa mungkin (kalau bisa)"},
+                {ja: "とても", id: "sangat (netral, sopan)"},
+                {ja: "めっちゃ", id: "sangat (gaul, Kansai)"},
+                {ja: "随分（ずいぶん）", id: "lumayan sekali", note: "※ Di luar dugaan pembicara."},
+                {ja: "大分（だいぶ）", id: "lumayan", note: "※ Tentang perubahan yang sudah cukup jauh."},
+                {ja: "かなり", id: "lumayan", note: "※ Sama seperti 結構, tapi かなり tidak bisa dipakai untuk menolak dengan halus."},
+                {ja: "結構（けっこう）", id: "lumayan; cukup", note: "※ Bisa juga diucapkan saat menolak dengan halus — \"tidak perlu, terima kasih.\""},
+                {ja: "もっと", id: "lagi, lebih lagi"},
+                {ja: "たくさん", id: "banyak", note: "※ Keterangan jumlah. Bukan kata sifat.\n※ Kanjinya 沢山, tapi lebih sering ditulis hiragana."},
+                {ja: "ちょっと", id: "sedikit, sebentar"},
+                {ja: "少し（すこし）", id: "sedikit", note: "Relevan: もう少し（もうすこし）= sedikit lagi"},
+                {ja: "最も（もっとも）", id: "yang paling"},
+                {ja: "ほとんど", id: "hampir semua; sebagian besar", note: "※ Tentang jumlah atau kadar."},
+                {ja: "大体（だいたい）", id: "kurang lebih"},
+                {ja: "大抵（たいてい）", id: "sebagian besar; biasanya", note: "※ Tentang kebiasaan sehari-hari."},
+                {ja: "非常に（ひじょうに）", id: "sangat (formal, tulisan)"},
+                {ja: "キログラム", id: "kilogram"},
+                {ja: "キロメートル", id: "kilometer"},
+                {ja: "グラム", id: "gram"},
+                {ja: "アップ", id: "naik, atas", note: "＋する\nKamus: アップする · ます: アップします · て: アップして"},
+                {ja: "ダウン", id: "turun, bawah", note: "＋する\nKamus: ダウンする · ます: ダウンします · て: ダウンして"},
+                {ja: "プラス", id: "tambah", note: "＋する\nKamus: プラスする · ます: プラスします · て: プラスして"},
+                {ja: "マイナス", id: "kurang", note: "＋する\nKamus: マイナスする · ます: マイナスします · て: マイナスして"},
+                {ja: "ミリ", id: "milimeter"},
+                {ja: "センチ", id: "sentimeter"}
+            ], 6: [
+                {ja: "好き（すき）", id: "suka"},
+                {ja: "親切（しんせつ）", id: "baik hati, ramah"},
+                {ja: "嫌い（きらい）", id: "benci"},
+                {ja: "大事（だいじ）", id: "penting (berharga bagi diri)"},
+                {ja: "残念（ざんねん）", id: "sayang sekali, mengecewakan", note: "Relevan: 気の毒（きのどく）= kasihan; turut prihatin · かわいそう = kasihan (rasa iba)"},
+                {ja: "大切（たいせつ）", id: "penting (harus dijaga)"},
+                {ja: "上手（じょうず）", id: "jago"},
+                {ja: "下手（へた）", id: "tidak jago"},
+                {ja: "便利（べんり）", id: "praktis, strategis"},
+                {ja: "急（きゅう）", id: "tiba-tiba"},
+                {ja: "不便（ふべん）", id: "tidak praktis, tidak strategis"},
+                {ja: "必要（ひつよう）", id: "perlu ; diperlukan"},
+                {ja: "簡単（かんたん）", id: "mudah, gampang", note: "Sinonim : 易しい（やさしい）"},
+                {ja: "有名（ゆうめい）", id: "terkenal"},
+                {ja: "人気（にんき）", id: "populer"},
+                {ja: "元気（げんき）", id: "sehat, semangat"},
+                {ja: "変（へん）", id: "aneh (tidak biasa, ganjil)"},
+                {ja: "大変（たいへん）", id: "susah, berat, melelahkan"},
+                {ja: "複雑（ふくざつ）", id: "rumit"},
+                {ja: "無理（むり）", id: "tidak mungkin", note: "自動詞 · Intransitif | ＋する\nKamus: 無理する · ます: 無理します · て: 無理して\nRelevan: 無理する（むりする）= memaksakan diri"},
+                {ja: "自由（じゆう）", id: "bebas"}
+            ], 7: [
+                {ja: "夫（おっと）", id: "suami"},
+                {ja: "息子（むすこ）", id: "anak laki-laki", note: "Relevan: 長男（ちょうなん）= anak laki-laki sulung"},
+                {ja: "娘（むすめ）", id: "anak perempuan", note: "Relevan: 姉（あね）= kakak perempuan · 妹（いもうと）= adik perempuan"},
+                {ja: "赤ちゃん（あかちゃん）", id: "bayi", note: "Relevan: おむつ = popok"},
+                {ja: "おじさん", id: "paman (orang lain)", note: "Relevan: 叔父（おじ）= paman (sendiri; adik ayah/ibu)"},
+                {ja: "おばさん", id: "bibi (orang lain)"},
+                {ja: "家族（かぞく）", id: "keluarga"},
+                {ja: "兄（あに）", id: "kakak laki-laki (sendiri)", note: "※ Menyebut kakak sendiri kepada orang lain."},
+                {ja: "弟（おとうと）", id: "adik laki-laki"},
+                {ja: "姉（あね）", id: "kakak perempuan (sendiri)", note: "※ Menyebut kakak sendiri kepada orang lain.\n※ Panggilan akrab: お姉ちゃん (おねえちゃん)."},
+                {ja: "子ども（こども）", id: "anak-anak", note: "※ Juga ditulis 子供."},
+                {ja: "母（はは）", id: "ibu (sendiri)", note: "※ Dipakai saat menyebut ibu sendiri kepada orang lain."},
+                {ja: "妹（いもうと）", id: "adik perempuan"},
+                {ja: "父（ちち）", id: "ayah (sendiri)", note: "※ Dipakai saat menyebut ayah sendiri kepada orang lain."},
+                {ja: "おじいさん", id: "kakek", note: "※ Kakek orang lain, atau panggilan untuk pria tua."}
+            ], 8: [
+                {ja: "チーム", id: "tim"},
+                {ja: "方（かた）", id: "orang", note: "※ Bentuk hormat dari 人"},
+                {ja: "先輩（せんぱい）", id: "senior"},
+                {ja: "友人（ゆうじん）", id: "teman (istilah formal)"},
+                {ja: "後輩（こうはい）", id: "junior"},
+                {ja: "小学生（しょうがくせい）", id: "murid SD"},
+                {ja: "中学生（ちゅうがくせい）", id: "murid SMP"},
+                {ja: "高校生（こうこうせい）", id: "murid SMA"},
+                {ja: "大学生（だいがくせい）", id: "mahasiswa"},
+                {ja: "男性（だんせい）", id: "pria"},
+                {ja: "大人（おとな）", id: "orang dewasa"},
+                {ja: "店員（てんいん）", id: "pegawai toko"},
+                {ja: "店長（てんちょう）", id: "kepala toko"},
+                {ja: "社長（しゃちょう）", id: "bos, direktur"},
+                {ja: "女性（じょせい）", id: "perempuan"},
+                {ja: "部長（ぶちょう）", id: "kepala bagian"},
+                {ja: "ウェイター", id: "waiter, pelayan (pria)", note: "※ Juga ditulis ウェーター."},
+                {ja: "彼女（かのじょ）", id: "dia (perempuan), pacar"},
+                {ja: "ウェイトレス", id: "waitress, pelayan (wanita)"},
+                {ja: "エンジニア", id: "engineer"},
+                {ja: "人間（にんげん）", id: "manusia"},
+                {ja: "彼（かれ）", id: "dia (laki-laki)"},
+                {ja: "お客さん（おきゃくさん）", id: "tamu, pelanggan"},
+                {ja: "グループ", id: "grup"},
+                {ja: "プロ", id: "profesional"},
+                {ja: "学生（がくせい）", id: "pelajar"},
+                {ja: "先生（せんせい）", id: "guru"},
+                {ja: "人（ひと）", id: "orang"},
+                {ja: "友達（ともだち）", id: "teman (sehari-hari)", note: "※ Juga ditulis 友だち."}
+            ], 9: [
+                {ja: "アジア", id: "Asia"},
+                {ja: "アフリカ", id: "Afrika"},
+                {ja: "アメリカ", id: "Amerika"},
+                {ja: "イギリス", id: "Inggris"},
+                {ja: "ドイツ", id: "Jerman"},
+                {ja: "インド", id: "India"},
+                {ja: "インドネシア", id: "Indonesia"},
+                {ja: "オーストラリア", id: "Australia"},
+                {ja: "カナダ", id: "Kanada"},
+                {ja: "ブラジル", id: "Brazil"},
+                {ja: "フランス", id: "Perancis"},
+                {ja: "ベトナム", id: "Vietnam"},
+                {ja: "ヨーロッパ", id: "Eropa"},
+                {ja: "ロシア", id: "Rusia"},
+                {ja: "中国（ちゅうごく）", id: "Cina"},
+                {ja: "東京（とうきょう）", id: "Tokyo"}
+            ], 10: [
+                {ja: "場所（ばしょ）", id: "tempat (lokasi tertentu)"},
+                {ja: "マンション", id: "apartemen (gedung bertingkat, kondominium)"},
+                {ja: "学校（がっこう）", id: "sekolah"},
+                {ja: "家（いえ）", id: "rumah", note: "※ Kanji ini bisa juga dibaca うち — rumah sebagai tempat tinggal sendiri, bukan bangunannya.\nRelevan: わが家（わがや）= rumah kami; keluarga kami"},
+                {ja: "コインランドリー", id: "coin laundry"},
+                {ja: "工場（こうじょう）", id: "pabrik"},
+                {ja: "カフェ", id: "cafe"},
+                {ja: "駐輪場（ちゅうりんじょう）", id: "tempat parkir sepeda"},
+                {ja: "バス停（バスてい）", id: "halte bus"},
+                {ja: "アパート", id: "apartment"},
+                {ja: "スーパー", id: "supermarket", note: "Relevan: スーパーマーケット = supermarket"},
+                {ja: "駐車場（ちゅうしゃじょう）", id: "tempat parkir mobil"},
+                {ja: "小学校（しょうがっこう）", id: "SD"},
+                {ja: "中学校（ちゅうがっこう）", id: "SMP"},
+                {ja: "デパート", id: "department store"},
+                {ja: "カーブ", id: "tikungan, curve", note: "自動詞 · Intransitif | ＋する\nKamus: カーブする · ます: カーブします · て: カーブして"},
+                {ja: "高校（こうこう）", id: "SMA"},
+                {ja: "階段（かいだん）", id: "tangga"},
+                {ja: "ベランダ", id: "balkon; beranda"},
+                {ja: "道（みち）", id: "jalan", note: "※ Jalur apa pun, termasuk jalan setapak.\nRelevan: 道順（みちじゅん）= rute jalan"},
+                {ja: "リビング", id: "ruang tamu"},
+                {ja: "世界（せかい）", id: "dunia"},
+                {ja: "道路（どうろ）", id: "jalan raya", note: "Relevan: 大通り（おおどおり）= jalan besar; jalan utama (di kota)"},
+                {ja: "世界中（せかいじゅう）", id: "seluruh dunia"},
+                {ja: "トイレ", id: "toilet", note: "※ Berasal dari bahasa Inggris \"toilet\"."},
+                {ja: "交差点（こうさてん）", id: "persimpangan, perempatan"},
+                {ja: "会社（かいしゃ）", id: "perusahaan", note: "Relevan: 株式会社（かぶしきがいしゃ）= perseroan (PT)"},
+                {ja: "会議室（かいぎしつ）", id: "ruang rapat"},
+                {ja: "近所（きんじょ）", id: "daerah sekitaran rumah"},
+                {ja: "田舎（いなか）", id: "pedesaan, kampung"},
+                {ja: "レジ", id: "kasir"},
+                {ja: "ガソリンスタンド", id: "pom bensin"},
+                {ja: "駅（えき）", id: "stasiun"},
+                {ja: "ホーム", id: "platform", note: "※ Kependekan dari プラットホーム (peron stasiun).\nRelevan: プラットホーム = peron (stasiun)"},
+                {ja: "キッチン", id: "dapur", note: "※ Berasal dari bahasa Inggris \"kitchen\"."},
+                {ja: "ビル", id: "gedung", note: "Relevan: ビルディング = gedung (bentuk panjang)"},
+                {ja: "コンビニ", id: "konbini, minimarket"},
+                {ja: "ホテル", id: "hotel"},
+                {ja: "レストラン", id: "restoran"},
+                {ja: "ロビー", id: "lobi"},
+                {ja: "公園（こうえん）", id: "taman", note: "Relevan: ブランコ = ayunan"},
+                {ja: "国（くに）", id: "negara"},
+                {ja: "大学（だいがく）", id: "perguruan tinggi, kampus"},
+                {ja: "店（みせ）", id: "toko"}
+            ],
+            11: [
+                {ja: "テレビ", id: "TV"},
+                {ja: "リモコン", id: "remote control, remot"},
+                {ja: "ラジオ", id: "radio"},
+                {ja: "アプリ", id: "aplikasi"},
+                {ja: "イヤホン", id: "earphone"},
+                {ja: "インターネット", id: "internet"},
+                {ja: "エスカレーター", id: "escalator"},
+                {ja: "エアコン", id: "AC"},
+                {ja: "スイッチ", id: "sakelar", note: "他動詞 · Transitif"},
+                {ja: "エレベーター", id: "elevator"},
+                {ja: "コンセント", id: "colokan, soket listrik"},
+                {ja: "パスワード", id: "password"},
+                {ja: "パソコン", id: "komputer", note: "Relevan: キーボード = keyboard"},
+                {ja: "カメラ", id: "kamera", note: "Relevan: カメラマン = juru foto"},
+                {ja: "ファックス", id: "fax", note: "＋する\nKamus: ファックスする · ます: ファックスします · て: ファックスして"},
+                {ja: "ケータイ", id: "handphone"},
+                {ja: "ヘッドホン", id: "headphone"},
+                {ja: "ベル", id: "bel"},
+                {ja: "コンピュータ", id: "komputer", note: "※ alternatif : コンピューター"},
+                {ja: "サイト", id: "website"},
+                {ja: "メール", id: "e-mail", note: "＋する\nKamus: メールする · ます: メールします · て: メールして"},
+                {ja: "スクリーン", id: "layar"},
+                {ja: "ストーブ", id: "stove, pemanas"},
+                {ja: "ロボット", id: "robot"},
+                {ja: "スマホ", id: "smartphone"},
+                {ja: "ソフト", id: "software"},
+                {ja: "メッセージ", id: "pesan"},
+                {ja: "携帯電話（けいたいでんわ）", id: "telepon genggam"}
+            ], 12: [
+                {ja: "乗り物（のりもの）", id: "kendaraan"},
+                {ja: "車（くるま）", id: "mobil (sehari-hari)"},
+                {ja: "自動車（じどうしゃ）", id: "mobil (istilah formal)", note: "Relevan: トラック = truk"},
+                {ja: "自転車（じてんしゃ）", id: "sepeda"},
+                {ja: "アクセル", id: "pedal gas"},
+                {ja: "ガソリン", id: "bensin"},
+                {ja: "ブレーキ", id: "rem, brake"},
+                {ja: "ハンドル", id: "setir, handle"},
+                {ja: "ドライブ", id: "jalan‐jalan dengan mobil", note: "＋する\nKamus: ドライブする · ます: ドライブします · て: ドライブして"},
+                {ja: "オートバイ", id: "motor"},
+                {ja: "バス", id: "bus"},
+                {ja: "バイク", id: "motor"},
+                {ja: "電車（でんしゃ）", id: "kereta (listrik)"},
+                {ja: "タクシー", id: "taksi"}
+            ], 13: [
+                {ja: "ドア", id: "pintu", note: "※ Berasal dari bahasa Inggris \"door\". Pintu berengsel gaya barat."},
+                {ja: "テープ", id: "selotip, plester"},
+                {ja: "ドアノブ", id: "gagang pintu"},
+                {ja: "カーテン", id: "korden, gorden"},
+                {ja: "テーブル", id: "meja", note: "※ Meja makan atau meja tamu."},
+                {ja: "カーペット", id: "karpet"},
+                {ja: "チケット", id: "tiket", note: "※ Berasal dari bahasa Inggris \"ticket\" — untuk acara atau konser."},
+                {ja: "ティッシュ", id: "tisu"},
+                {ja: "ヘアドライヤー", id: "hair dryer, pengering rambut"},
+                {ja: "ランプ", id: "lampu"},
+                {ja: "アレルギー", id: "alergi"},
+                {ja: "火事（かじ）", id: "kebakaran"},
+                {ja: "はさみ", id: "gunting", note: "※ Sering juga ditulis katakana: ハサミ."},
+                {ja: "トイレットペーパー", id: "tisu toilet"},
+                {ja: "ホチキス", id: "stapler"},
+                {ja: "事故（じこ）", id: "kecelakaan"},
+                {ja: "バスタブ", id: "bak mandi untuk berendam"},
+                {ja: "ボディソープ", id: "sabun mandi cair (body soap)"},
+                {ja: "ノート", id: "buku catatan"},
+                {ja: "せっけん", id: "sabun"},
+                {ja: "シャンプー", id: "shampoo", note: "＋する\nKamus: シャンプーする · ます: シャンプーします · て: シャンプーして"},
+                {ja: "コンディショナー", id: "conditioner"},
+                {ja: "カード", id: "kartu"},
+                {ja: "タオル", id: "handuk"},
+                {ja: "傘（かさ）", id: "payung"},
+                {ja: "カッター", id: "cutter"},
+                {ja: "椅子（いす）", id: "kursi", note: "Relevan: 車椅子（くるまいす）= kursi roda"},
+                {ja: "ストレス", id: "stress"},
+                {ja: "ウォッシュレット", id: "washlet"},
+                {ja: "ベッド", id: "tempat tidur"},
+                {ja: "ホワイトボード", id: "papan tulis (putih)"},
+                {ja: "ごみ箱（ごみばこ）", id: "tempat sampah", note: "※ Juga ditulis ゴミ箱."},
+                {ja: "カレンダー", id: "kalender"},
+                {ja: "キー", id: "kunci ; tombol (keyboard)"},
+                {ja: "シャーペン", id: "pensil mekanik"},
+                {ja: "ボールペン", id: "pulpen"},
+                {ja: "ヘアスタイル", id: "gaya rambut"},
+                {ja: "ペン", id: "pulpen"},
+                {ja: "ポスト", id: "kotak pos"},
+                {ja: "シーツ", id: "sprei (kain untuk kasur)"},
+                {ja: "シャワー", id: "shower"},
+                {ja: "スーツケース", id: "koper"},
+                {ja: "メモ", id: "memo, buku catatan", note: "＋する\nKamus: メモする · ます: メモします · て: メモして"},
+                {ja: "ソファ", id: "sofa"},
+                {ja: "ダイエット", id: "diet", note: "＋する\nKamus: ダイエットする · ます: ダイエットします · て: ダイエットして"}
+            ], 14: [
+                {ja: "前（まえ）", id: "depan", note: "※ bisa berarti \"sebelum\" dalam bunpou"},
+                {ja: "後ろ（うしろ）", id: "belakang"},
+                {ja: "上（うえ）", id: "atas"},
+                {ja: "下（した）", id: "bawah"},
+                {ja: "右（みぎ）", id: "kanan"},
+                {ja: "左（ひだり）", id: "kiri", note: "Relevan: 左利き（ひだりきき）= kidal"},
+                {ja: "中（なか）", id: "dalam (di bagian dalam)"},
+                {ja: "外（そと）", id: "luar"},
+                {ja: "間（あいだ）", id: "di antara"},
+                {ja: "横（よこ）", id: "samping, sebelah"},
+                {ja: "表（おもて）", id: "bagian depan"},
+                {ja: "側（がわ）", id: "sebelah", note: "Relevan: 向かい側（むかいがわ）= sisi seberang"},
+                {ja: "裏（うら）", id: "sisi belakang; sisi yang tidak terlihat"},
+                {ja: "バック", id: "mundur", note: "＋する\nKamus: バックする · ます: バックします · て: バックして"}
+            ], 15: [
+                {ja: "天気（てんき）", id: "cuaca"},
+                {ja: "風（かぜ）", id: "angin"},
+                {ja: "雨（あめ）", id: "hujan"},
+                {ja: "猫（ねこ）", id: "kucing"},
+                {ja: "土（つち）", id: "tanah"},
+                {ja: "石（いし）", id: "batu", note: "Relevan: 土（つち）= tanah · 泥（どろ）= lumpur · 砂（すな）= pasir · 岩（いわ）= batu besar · 砂利（じゃり）= batu kerikil"},
+                {ja: "雲（くも）", id: "awan"},
+                {ja: "雷（かみなり）", id: "petir"},
+                {ja: "川（かわ）", id: "sungai"},
+                {ja: "山（やま）", id: "gunung"},
+                {ja: "雪（ゆき）", id: "salju"},
+                {ja: "木（き）", id: "pohon"},
+                {ja: "葉っぱ（はっぱ）", id: "daun", note: "※ Bentuk sehari-hari dari 葉."},
+                {ja: "花（はな）", id: "bunga"},
+                {ja: "月（つき）", id: "bulan"},
+                {ja: "星（ほし）", id: "bintang"},
+                {ja: "光（ひかり）", id: "cahaya, sinar"},
+                {ja: "火（ひ）", id: "api"},
+                {ja: "ペット", id: "binatang peliharaan"},
+                {ja: "犬（いぬ）", id: "anjing"},
+                {ja: "海（うみ）", id: "laut"}
+            ], 16: [
+                {ja: "アイス", id: "es krim, es (minuman dingin)"},
+                {ja: "チーズ", id: "keju"},
+                {ja: "デザート", id: "dessert, makanan penutup"},
+                {ja: "アルコール", id: "alkohol"},
+                {ja: "トースト", id: "toast, roti panggang"},
+                {ja: "昼ご飯（ひるごはん）", id: "makan siang"},
+                {ja: "お茶（おちゃ）", id: "teh", note: "＋する\nKamus: お茶する · ます: お茶します · て: お茶して"},
+                {ja: "オレンジ", id: "oren, jeruk"},
+                {ja: "バター", id: "butter, mentega"},
+                {ja: "ガム", id: "permen karet"},
+                {ja: "パン", id: "roti"},
+                {ja: "朝食（ちょうしょく）", id: "makan pagi"},
+                {ja: "ハンバーガー", id: "hamburger"},
+                {ja: "カレー", id: "kari (curry)"},
+                {ja: "ハンバーグ", id: "hamburg steak"},
+                {ja: "ビール", id: "bir, beer"},
+                {ja: "水（みず）", id: "air"},
+                {ja: "ピザ", id: "pizza"},
+                {ja: "ビスケット", id: "biskuit"},
+                {ja: "クッキー", id: "cookie, kukis"},
+                {ja: "ケーキ", id: "kue, cake"},
+                {ja: "フルーツ", id: "buah", note: "※ Berasal dari bahasa Inggris \"fruits\"."},
+                {ja: "コーヒー", id: "kopi"},
+                {ja: "サラダ", id: "salad"},
+                {ja: "サンドイッチ", id: "sandwich"},
+                {ja: "ホット", id: "hot, minuman panas"},
+                {ja: "ジャム", id: "selai"},
+                {ja: "ジュース", id: "jus"},
+                {ja: "ミルク", id: "susu", note: "※ Berasal dari bahasa Inggris \"milk\". Termasuk susu formula dan krimer kopi."},
+                {ja: "メニュー", id: "menu"},
+                {ja: "スープ", id: "sup"},
+                {ja: "ステーキ", id: "steak"},
+                {ja: "レモン", id: "lemon"},
+                {ja: "スパゲティ", id: "spageti", note: "※ Juga ditulis スパゲッティ."},
+                {ja: "ワイン", id: "wine, anggur"},
+                {ja: "ソーセージ", id: "sosis"},
+                {ja: "食べ物（たべもの）", id: "makanan", note: "※ Apa saja yang bisa dimakan."},
+                {ja: "飲み物（のみもの）", id: "minuman", note: "Relevan: 飲料（いんりょう）= minuman (istilah resmi)"},
+                {ja: "味（あじ）", id: "rasa"},
+                {ja: "魚（さかな）", id: "ikan"}
+            ], 17: [
+                {ja: "この間（このあいだ）", id: "waktu itu (beberapa waktu lalu)", note: "Relevan: こないだ = tempo hari; beberapa hari lalu (lisan)"},
+                {ja: "この前（このまえ）", id: "waktu itu (baru-baru ini)"},
+                {ja: "この頃（このごろ）", id: "belakangan ini"},
+                {ja: "過去（かこ）", id: "masa lalu"},
+                {ja: "たった今（たったいま）", id: "baru saja"},
+                {ja: "毎年（まいとし）", id: "setiap tahun"},
+                {ja: "これから", id: "mulai sekarang"},
+                {ja: "毎月（まいつき）", id: "setiap bulan"},
+                {ja: "もうすぐ", id: "sebentar lagi"},
+                {ja: "すぐに", id: "sebentar lagi, segera setelah itu"},
+                {ja: "しばらく", id: "sementara waktu", note: "＋する\nKamus: しばらくする · ます: しばらくします · て: しばらくして"},
+                {ja: "毎週（まいしゅう）", id: "setiap minggu"},
+                {ja: "そろそろ", id: "sebentar lagi, segera"},
+                {ja: "とうとう", id: "akhirnya (setelah proses panjang ; bisa baik atau buruk)"},
+                {ja: "やっと", id: "akhirnya (hal positif)"},
+                {ja: "毎日（まいにち）", id: "setiap hari"},
+                {ja: "朝（あさ）", id: "pagi"},
+                {ja: "昼（ひる）", id: "siang"},
+                {ja: "夜（よる）", id: "malam"},
+                {ja: "季節（きせつ）", id: "musim", note: "Relevan: 四季（しき）= empat musim"},
+                {ja: "午前（ごぜん）", id: "A.M., jam 12 malam sampai 12 siang"},
+                {ja: "午後（ごご）", id: "P.M., jam 12 siang sampai 12 malam"},
+                {ja: "午前中（ごぜんちゅう）", id: "A.M. (sebelum jam 12 siang)"},
+                {ja: "日（ひ）", id: "hari"},
+                {ja: "後日（ごじつ）", id: "beberapa hari yang akan datang"},
+                {ja: "昼間（ひるま）", id: "siang hari"},
+                {ja: "昼休み（ひるやすみ）", id: "istirahat siang"},
+                {ja: "今夜（こんや）", id: "malam ini"},
+                {ja: "今（いま）", id: "sekarang"},
+                {ja: "さっき", id: "tadi"},
+                {ja: "昔（むかし）", id: "dulu"},
+                {ja: "未来（みらい）", id: "masa depan (jauh)", note: "※ Merujuk ke masa depan untuk semua orang"},
+                {ja: "最初（さいしょ）", id: "pertama"},
+                {ja: "最後（さいご）", id: "terakhir"},
+                {ja: "最近（さいきん）", id: "akhir-akhir ini"},
+                {ja: "今朝（けさ）", id: "tadi pagi"},
+                {ja: "春（はる）", id: "musim semi"},
+                {ja: "夏（なつ）", id: "musim panas"},
+                {ja: "秋（あき）", id: "musim gugur"},
+                {ja: "冬（ふゆ）", id: "musim dingin"},
+                {ja: "毎朝（まいあさ）", id: "setiap pagi"},
+                {ja: "毎晩（まいばん）", id: "setiap malam"},
+                {ja: "後（あと）", id: "setelah"},
+                {ja: "時（とき）", id: "pada saat"},
+                {ja: "時間（じかん）", id: "waktu ; jam", note: "Relevan: 短時間（たんじかん）= waktu singkat · 長時間（ちょうじかん）= waktu yang lama"},
+                {ja: "すぐ", id: "segera"}
+            ], 18: [
+                {ja: "卒業式（そつぎょうしき）", id: "upacara kelulusan"},
+                {ja: "問題（もんだい）", id: "masalah, soal"},
+                {ja: "テキスト", id: "buku pelajaran", note: "※ Berasal dari bahasa Inggris \"textbook\"."},
+                {ja: "テスト", id: "tes, ulangan", note: "＋する\nKamus: テストする · ます: テストします · て: テストして\n※ Berasal dari bahasa Inggris \"test\"."},
+                {ja: "本（ほん）", id: "buku"},
+                {ja: "入学式（にゅうがくしき）", id: "upacara penerimaan siswa baru"},
+                {ja: "レポート", id: "laporan, tugas laporan", note: "他動詞 · Transitif | ＋する\nKamus: レポートする · ます: レポートします · て: レポートして\n※ Juga ditulis リポート (terutama untuk «liputan berita»)."},
+                {ja: "日記（にっき）", id: "buku harian, diary"},
+                {ja: "クラス", id: "kelas; ruang kelas", note: "※ Berasal dari bahasa Inggris \"class\"."},
+                {ja: "文法（ぶんぽう）", id: "tata bahasa"},
+                {ja: "ページ", id: "halaman", note: "※ Berasal dari bahasa Inggris \"page\" — halaman buku."},
+                {ja: "ルール", id: "rule, peraturan"}
+            ], 19: [
+                {ja: "表（ひょう）", id: "tabel"},
+                {ja: "アイデア", id: "ide", note: "※ Juga ditulis アイディア."},
+                {ja: "ガス", id: "gas"},
+                {ja: "音（おと）", id: "bunyi"},
+                {ja: "経験（けいけん）", id: "pengalaman", note: "他動詞 · Transitif | ＋する\nKamus: 経験する · ます: 経験します · て: 経験して\nRelevan: 経験する（けいけんする）= mengalami"},
+                {ja: "声（こえ）", id: "suara", note: "Relevan: 鳴き声（なきごえ）= suara (hewan)"},
+                {ja: "夢（ゆめ）", id: "mimpi"},
+                {ja: "お土産（おみやげ）", id: "oleh-oleh", note: "Relevan: 土産物（みやげもの）= barang oleh-oleh"},
+                {ja: "考え（かんがえ）", id: "pemikiran"},
+                {ja: "ドル", id: "dollar"},
+                {ja: "ニュース", id: "berita"},
+                {ja: "意見（いけん）", id: "pendapat"},
+                {ja: "バーゲン", id: "diskon, sale"},
+                {ja: "カタログ", id: "katalog"},
+                {ja: "パスポート", id: "paspor"},
+                {ja: "気持ち（きもち）", id: "perasaan"},
+                {ja: "気分（きぶん）", id: "perasaan"},
+                {ja: "興味（きょうみ）", id: "minat, ketertarikan"},
+                {ja: "心（こころ）", id: "hati"},
+                {ja: "ガラス", id: "kaca"},
+                {ja: "おもちゃ", id: "mainan"},
+                {ja: "パンフレット", id: "pamflet"},
+                {ja: "ビザ", id: "visa"},
+                {ja: "文化（ぶんか）", id: "budaya"},
+                {ja: "クレジット", id: "kartu kredit", note: "Relevan: クレジットカード = kartu kredit"},
+                {ja: "サイズ", id: "size, ukuran"},
+                {ja: "ゴミ", id: "sampah"},
+                {ja: "レシート", id: "struk (belanja)"},
+                {ja: "セール", id: "diskon, sale"},
+                {ja: "セット", id: "set, makanan satu paket", note: "＋する\nKamus: セットする · ます: セットします · て: セットして"},
+                {ja: "タイプ", id: "tipe"},
+                {ja: "名前（なまえ）", id: "nama"},
+                {ja: "お金（おかね）", id: "uang"},
+                {ja: "物（もの）", id: "barang"},
+                {ja: "プラスチック", id: "plastik"},
+                {ja: "話（はなし）", id: "cerita"},
+                {ja: "体（からだ）", id: "badan", note: "Relevan: 人体（じんたい）= tubuh manusia"}
+            ], 20: [
+                {ja: "オーブン", id: "oven"},
+                {ja: "ガスコンロ", id: "kompor"},
+                {ja: "グラス", id: "gelas (kaca)"},
+                {ja: "コップ", id: "gelas"},
+                {ja: "カップ", id: "cangkir"},
+                {ja: "シンク", id: "tempat mencuci piring, wastafel"},
+                {ja: "皿（さら）", id: "piring"},
+                {ja: "スプーン", id: "sendok"},
+                {ja: "フォーク", id: "garpu"},
+                {ja: "ナイフ", id: "pisau", note: "※ Berasal dari bahasa Inggris \"knife\". Pisau meja atau pisau serbaguna."},
+                {ja: "ちゃわん", id: "mangkok nasi", note: "※ Untuk nasi atau sup.\n※ Kanjinya 茶碗."},
+                {ja: "トースター", id: "toaster"},
+                {ja: "ペットボトル", id: "botol plastik", note: "Relevan: 水筒（すいとう）= botol minum (termos)"},
+                {ja: "ラップ", id: "plastik wrap (plastik pembungkus makanan)", note: "他動詞 · Transitif | ＋する\nKamus: ラップする · ます: ラップします · て: ラップして"},
+                {ja: "ボウル", id: "mangkok", note: "※ Berasal dari bahasa Inggris \"bowl\". Untuk mengaduk atau menyajikan."}
+            ],
+            21: [
+                {ja: "アクセサリー", id: "aksesoris"},
+                {ja: "Tシャツ", id: "baju kaos"},
+                {ja: "ジャケット", id: "jaket"},
+                {ja: "シャツ", id: "shirt, kemeja", note: "Relevan: ワイシャツ = kemeja kerja (berkerah)"},
+                {ja: "スーツ", id: "suits, baju jas (setelan)"},
+                {ja: "ベルト", id: "belt, sabuk"},
+                {ja: "パンツ", id: "pants, celana, celana dalam"},
+                {ja: "ズボン", id: "celana panjang", note: "※ berasal dari bahasa Perancis \"jupon\" yang artinya rok dalam atau celana dalam yang panjang.\nsetelah diserap ke bahasa jepang, artinya berubah jadi \"celana panjang\""},
+                {ja: "ドレス", id: "dress"},
+                {ja: "ネクタイ", id: "dasi"},
+                {ja: "サンダル", id: "sandal"},
+                {ja: "ネックレス", id: "kalung"},
+                {ja: "サングラス", id: "sunglasses, kacamata hitam"},
+                {ja: "ハンガー", id: "hanger, gantungan baju"},
+                {ja: "バッグ", id: "tas"},
+                {ja: "ブーツ", id: "sepatu boots"},
+                {ja: "コート", id: "mantel"},
+                {ja: "ポケット", id: "kantong"},
+                {ja: "ボタン", id: "tombol, kancing"},
+                {ja: "ジーンズ", id: "jins, jeans"},
+                {ja: "マフラー", id: "syal (untuk leher), knalpot"},
+                {ja: "シューズ", id: "sepatu", note: "※ Berasal dari bahasa Inggris \"shoes\" — sering untuk sepatu olahraga."},
+                {ja: "スカート", id: "rok", note: "Relevan: ワンピース = gaun terusan"},
+                {ja: "スニーカー", id: "sneakers"},
+                {ja: "スリッパ", id: "slippers"},
+                {ja: "セーター", id: "sweater"},
+                {ja: "ダイヤモンド", id: "berlian, diamond"},
+                {ja: "カバン", id: "tas"}
+            ], 22: [
+                {ja: "一昨年（おととし）", id: "2 tahun yang lalu"},
+                {ja: "去年（きょねん）", id: "tahun lalu"},
+                {ja: "今年（ことし）", id: "tahun ini"},
+                {ja: "来年（らいねん）", id: "tahun depan"},
+                {ja: "先月（せんげつ）", id: "bulan lalu"},
+                {ja: "今月（こんげつ）", id: "bulan ini"},
+                {ja: "来月（らいげつ）", id: "bulan depan"},
+                {ja: "再来月（さらいげつ）", id: "2 bulan lagi"},
+                {ja: "先週（せんしゅう）", id: "minggu lalu"},
+                {ja: "今週（こんしゅう）", id: "minggu ini"},
+                {ja: "来週（らいしゅう）", id: "minggu depan"},
+                {ja: "再来週（さらいしゅう）", id: "2 minggu lagi"},
+                {ja: "一昨日（おととい）", id: "2 hari yang lalu"},
+                {ja: "昨日（きのう）", id: "kemarin"},
+                {ja: "今日（きょう）", id: "hari ini"},
+                {ja: "明日（あした）", id: "besok", note: "※ Kanji ini bisa juga dibaca あす — lebih formal, dipakai di berita dan tulisan resmi."},
+                {ja: "明後日（あさって）", id: "2 hari lagi"},
+                {ja: "月曜日（げつようび）", id: "Senin"},
+                {ja: "火曜日（かようび）", id: "Selasa"},
+                {ja: "水曜日（すいようび）", id: "Rabu"},
+                {ja: "木曜日（もくようび）", id: "Kamis"},
+                {ja: "今月中（こんげつちゅう）", id: "dalam bulan ini"},
+                {ja: "金曜日（きんようび）", id: "Jumat"},
+                {ja: "土曜日（どようび）", id: "Sabtu"},
+                {ja: "日曜日（にちようび）", id: "Minggu"},
+                {ja: "再来年（さらいねん）", id: "dua tahun lagi"},
+                {ja: "正月（しょうがつ）", id: "awal tahun, bulan Januari", note: "※ Sehari-hari biasanya memakai お → お正月 (おしょうがつ)."},
+                {ja: "休日（きゅうじつ）", id: "hari libur", note: "Relevan: 定休日（ていきゅうび）= hari libur tetap (toko)"},
+                {ja: "月末（げつまつ）", id: "akhir bulan"},
+                {ja: "クリスマス", id: "natal, christmas"},
+                {ja: "ゴールデンウィーク", id: "golden week"},
+                {ja: "夏休み（なつやすみ）", id: "liburan musim panas", note: "Relevan: 春休み（はるやすみ）= liburan musim semi"},
+                {ja: "冬休み（ふゆやすみ）", id: "liburan musim dingin"}
+            ], 23: [
+                {ja: "一度（いちど）", id: "sekali"},
+                {ja: "何度も（なんども）", id: "berkali-kali"},
+                {ja: "もう一度（もういちど）", id: "sekali lagi"},
+                {ja: "よく", id: "dengan baik, sering"},
+                {ja: "いつも", id: "selalu"},
+                {ja: "たまに", id: "kadang-kadang; jarang"},
+                {ja: "時々（ときどき）", id: "kadang-kadang"},
+                {ja: "久しぶりに（ひさしぶりに）", id: "sudah lama tidak~"},
+                {ja: "今回（こんかい）", id: "kali ini"},
+                {ja: "今度（こんど）", id: "lain kali, kesempatan berikutnya", note: "※ bisa juga berarti \"kali ini\" seperti 今回\nContoh: 今度の旅行は家族全員で行く予定です。 = Perjalanan kali ini akan dilakukan bersama seluruh keluarga.\nContoh: 今度一緒にご飯を食べに行こう。 = Lain kali ayo kita makan bersama.\nRelevan: 今回（こんかい）= kali ini · 次回（じかい）= berikutnya, next time"}
+            ], 24: [
+                {ja: "もし", id: "kalau"},
+                {ja: "どのくらい", id: "seberapa"},
+                {ja: "一生懸命（いっしょうけんめい）", id: "dengan sekuat tenaga", note: "Relevan: 一生（いっしょう）= seumur hidup; sepanjang hidup"},
+                {ja: "ちゃんと", id: "dengan benar, sebagaimana mestinya", note: "＋する\nKamus: ちゃんとする · ます: ちゃんとします · て: ちゃんとして"},
+                {ja: "しっかり", id: "dengan mantap, erat, sungguh-sungguh", note: "＋する\nKamus: しっかりする · ます: しっかりします · て: しっかりして"},
+                {ja: "だんだん", id: "semakin (bertahap, pelan-pelan)"},
+                {ja: "どんどん", id: "semakin (cepat, terus-menerus)"},
+                {ja: "はっきり", id: "dengan jelas", note: "＋する\nKamus: はっきりする · ます: はっきりします · て: はっきりして"},
+                {ja: "すっかり", id: "sepenuhnya", note: "※ Sering dipasangkan dengan kata kerja 忘れた（わすれた）dan 治った（なおった）"},
+                {ja: "すっきり", id: "perasaan lega, perasaan ringan", note: "＋する\nKamus: すっきりする · ます: すっきりします · て: すっきりして\nPenggunaan すっきり :\n・Setelah masalah selesai → Perasaan lega setelah beban pikiran hilang\n・Setelah mandi atau bangun tidur → Badan terasa segar dan ringan\n・Setelah membereskan kamar → Ruangan menjadi rapi dan bersih\n・Setelah berbicara jujur atau curhat → Hati terasa ringan\n・Setelah sembuh dari sakit → Badan terasa ringan kembali"},
+                {ja: "ゆっくり", id: "pelan-pelan", note: "＋する\nKamus: ゆっくりする · ます: ゆっくりします · て: ゆっくりして"},
+                {ja: "代わりに（かわりに）", id: "sebagai gantinya"},
+                {ja: "こう", id: "begini"},
+                {ja: "そう", id: "begitu", note: "※ Begitu — untuk hal yang baru dikatakan lawan bicara."},
+                {ja: "ああ", id: "begitu", note: "※ Seperti itu — untuk hal yang jauh dari pembicara dan lawan bicara."},
+                {ja: "本当に（ほんとうに）", id: "sangat, benar-benar"},
+                {ja: "どう", id: "bagaimana"},
+                {ja: "きっと", id: "pasti", note: "※ Dugaan kuat pembicara, bukan kepastian mutlak. Ini seperti \"kayaknya\" tapi yakin banget."},
+                {ja: "絶対（ぜったい）", id: "pasti, mutlak", note: "※ Sering dipakai bersama larangan (diikuti ない), tapi tidak selalu."},
+                {ja: "確かに（たしかに）", id: "iya juga ya, setuju"},
+                {ja: "ずっと", id: "terus-terusan; jauh lebih"},
+                {ja: "もちろん", id: "pasti, iya dong"},
+                {ja: "やはり", id: "sudah kuduga, sesuai dugaan", note: "やっぱり artinya sama, hanya lebih santai dan lebih sering dipakai saat bicara."},
+                {ja: "特に（とくに）", id: "terutama"},
+                {ja: "どうぞ", id: "silakan"},
+                {ja: "よろしく", id: "mohon bantuannya"},
+                {ja: "まず", id: "pertama‐pertama", note: "他動詞 · Transitif"},
+                {ja: "例えば（たとえば）", id: "contohnya, misalnya"},
+                {ja: "なるほど", id: "oh begitu ya"},
+                {ja: "こんなに", id: "seperti ini, segininya"},
+                {ja: "そんなに", id: "seperti itu, segitunya", note: "※ Sampai segitu — tentang hal yang dikatakan lawan bicara."},
+                {ja: "あんなに", id: "seperti itu, segitunya", note: "※ Sampai segitu — tentang hal yang jauh atau yang sama-sama diingat."},
+                {ja: "是非（ぜひ）", id: "sangat berharap", note: "Relevan: どうか = mohon; semoga (permintaan sungguh-sungguh)"},
+                {ja: "十分に（じゅうぶんに）", id: "dengan cukup"},
+                {ja: "多分（たぶん）", id: "mungkin"},
+                {ja: "必ず（かならず）", id: "pasti", note: "※ Menyatakan sesuatu yang tidak pernah meleset — entah karena memang selalu begitu, karena diharuskan, atau karena tekad pembicara."},
+                {ja: "早く（はやく）", id: "segera, dengan cepat"},
+                {ja: "一人で（ひとりで）", id: "sendirian"},
+                {ja: "同じ（おなじ）", id: "sama", note: "Relevan: 同様（どうよう）= sama halnya; serupa"}
+            ], 25: [
+                {ja: "デート", id: "kencan", note: "＋する\nKamus: デートする · ます: デートします · て: デートして"},
+                {ja: "アニメ", id: "anime"},
+                {ja: "テニス", id: "tenis"},
+                {ja: "アルバム", id: "album"},
+                {ja: "イラスト", id: "ilustrasi"},
+                {ja: "ドラマ", id: "drama"},
+                {ja: "パーティー", id: "pesta"},
+                {ja: "バイオリン", id: "violin"},
+                {ja: "バスケット", id: "basket"},
+                {ja: "バレーボール", id: "bola voli"},
+                {ja: "カラオケ", id: "karaoke"},
+                {ja: "ギター", id: "gitar"},
+                {ja: "ピアノ", id: "piano"},
+                {ja: "ビデオ", id: "video"},
+                {ja: "クラシック", id: "klasik"},
+                {ja: "プール", id: "kolam berenang"},
+                {ja: "クラブ", id: "club"},
+                {ja: "ゲーム", id: "game"},
+                {ja: "ゴルフ", id: "golf"},
+                {ja: "コンサート", id: "konser"},
+                {ja: "ボール", id: "bola"},
+                {ja: "ボウリング", id: "bowling"},
+                {ja: "サッカー", id: "sepak bola"},
+                {ja: "ジャズ", id: "jazz"},
+                {ja: "マラソン", id: "maraton", note: "Relevan: ハーフマラソン = setengah maraton"},
+                {ja: "ジョギング", id: "jogging", note: "＋する\nKamus: ジョギングする · ます: ジョギングします · て: ジョギングして"},
+                {ja: "スキー", id: "ski"},
+                {ja: "スケート", id: "ice skate, skateboard", note: "＋する\nKamus: スケートする · ます: スケートします · て: スケートして"},
+                {ja: "スポーツ", id: "sports"},
+                {ja: "ダンス", id: "dansa, menari", note: "＋する\nKamus: ダンスする · ます: ダンスします · て: ダンスして"}
+            ],
+            26: [
+                {ja: "グレー", id: "abu-abu, gray"},
+                {ja: "水色（みずいろ）", id: "biru muda"},
+                {ja: "濃い青（こいあお）", id: "biru tua"},
+                {ja: "黒（くろ）", id: "warna hitam", note: "※ Kata benda."},
+                {ja: "シルバー", id: "warna perak"},
+                {ja: "緑（みどり）", id: "hijau", note: "Relevan: 緑地（りょくち）= lahan hijau"},
+                {ja: "青（あお）", id: "warna biru (kata benda)", note: "Relevan: 青色（あおいろ）= warna biru"},
+                {ja: "茶色（ちゃいろ）", id: "warna coklat"},
+                {ja: "ベージュ", id: "krem, beige"},
+                {ja: "ゴールド", id: "warna emas"},
+                {ja: "黄色（きいろ）", id: "kuning"},
+                {ja: "オレンジ色（オレンジいろ）", id: "warna oranye"},
+                {ja: "紫（むらさき）", id: "ungu"},
+                {ja: "赤（あか）", id: "warna merah (kata benda)"},
+                {ja: "灰色（はいいろ）", id: "abu-abu"},
+                {ja: "色（いろ）", id: "warna"},
+                {ja: "白（しろ）", id: "warna putih (kata benda)"},
+                {ja: "ピンク", id: "merah muda, pink"}
+            ]
+        };
+
         // NAVIGASI ANTAR HALAMAN
         function hideAllViews() {
             document.getElementById("home-view").style.display = "none";
@@ -3778,7 +4597,51 @@
             document.getElementById("home-view").style.display = "flex";
         }
 
+        function closeBunpouMenu() {
+            const menu = document.getElementById("bunpou-dropdown-menu");
+            const btn = document.getElementById("bunpou-menu-toggle");
+            if (menu) menu.classList.remove("open");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+
+        function toggleBunpouMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById("bunpou-dropdown-menu");
+            const btn = document.getElementById("bunpou-menu-toggle");
+            if (!menu) return;
+            const isOpen = menu.classList.toggle("open");
+            if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        }
+
+        function closeKotobaMenu() {
+            const menu = document.getElementById("kotoba-dropdown-menu");
+            const btn = document.getElementById("kotoba-menu-toggle");
+            if (menu) menu.classList.remove("open");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+
+        function toggleKotobaMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById("kotoba-dropdown-menu");
+            const btn = document.getElementById("kotoba-menu-toggle");
+            if (!menu) return;
+            const isOpen = menu.classList.toggle("open");
+            if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        }
+
+        document.addEventListener("click", function(e) {
+            const bunpouWrapper = document.getElementById("bunpou-menu-wrapper");
+            if (bunpouWrapper && !bunpouWrapper.contains(e.target)) {
+                closeBunpouMenu();
+            }
+            const kotobaWrapper = document.getElementById("kotoba-menu-wrapper");
+            if (kotobaWrapper && !kotobaWrapper.contains(e.target)) {
+                closeKotobaMenu();
+            }
+        });
+
         function openBunpou() {
+            closeBunpouMenu();
             hideAllViews();
             document.getElementById("bunpou-list-view").style.display = "flex";
         }
@@ -3817,6 +4680,15 @@
             document.getElementById('tab-bunpou-n4').classList.toggle('active', level === 'N4');
             document.getElementById('tab-bunpou-partikel').classList.toggle('active', level === 'Partikel');
             document.getElementById('tab-bunpou-katakerja').classList.toggle('active', level === 'KataKerja');
+            const subMap = {
+                'N3': 'N3 (70)',
+                'N4': 'N4 / Dasar (188)',
+                'Partikel': 'Partikel (52)',
+                'KataKerja': 'Perubahan Kata Kerja (21)'
+            };
+            const subEl = document.getElementById('bunpou-active-subtitle');
+            if (subEl) subEl.innerText = subMap[level] || level;
+            closeBunpouMenu();
             renderBunpouList();
         }
 
@@ -3895,7 +4767,9 @@
         }
 
         function openKotoba() {
+            closeKotobaMenu();
             hideAllViews();
+            updateBelumBadge();
             document.getElementById("menu-view").style.display = "flex";
         }
 
@@ -4095,7 +4969,77 @@
         let autoPlayTimer = null;
 
         // PENYIMPANAN PROGRES KOTOBA DI LOCALSTORAGE
+        let activeKotobaMode = 'N3';
         const KOTOBA_STORAGE_KEY = "belajar_jepang_completed_days_v1";
+        const KOTOBA_N4_STORAGE_KEY = "belajar_jepang_n4_completed_cats_v1";
+
+        function loadCompletedN4Cats() {
+            try {
+                const raw = localStorage.getItem(KOTOBA_N4_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCompletedN4Cat(catId) {
+            try {
+                const list = loadCompletedN4Cats();
+                if (!list.includes(catId)) {
+                    list.push(catId);
+                    localStorage.setItem(KOTOBA_N4_STORAGE_KEY, JSON.stringify(list));
+                }
+            } catch (e) {}
+        }
+
+        function switchKotobaMode(mode) {
+            activeKotobaMode = mode;
+            document.getElementById("tab-kotoba-n3").classList.toggle("active", mode === "N3");
+            document.getElementById("tab-kotoba-n4").classList.toggle("active", mode === "N4");
+            closeKotobaMenu();
+            const searchWrap = document.querySelector(".kotoba-search-wrapper");
+            const searchRes = document.getElementById("kotoba-search-results");
+            const dayGrid = document.getElementById("day-grid");
+            const n4Grid = document.getElementById("n4-kotoba-grid");
+            const belumBox = document.getElementById("belum-review-box");
+            const targetSub = document.getElementById("kotoba-target-sub");
+
+            if (mode === "N4") {
+                if (searchWrap) searchWrap.style.display = "none";
+                if (searchRes) searchRes.style.display = "none";
+                if (dayGrid) dayGrid.style.display = "none";
+                if (n4Grid) n4Grid.style.display = "flex";
+                if (belumBox) belumBox.style.display = "none";
+                if (targetSub) targetSub.innerText = "Review N4: 26 Kategori";
+                renderN4CatGrid();
+            } else {
+                if (searchWrap) searchWrap.style.display = "flex";
+                if (n4Grid) n4Grid.style.display = "none";
+                if (belumBox) belumBox.style.display = "flex";
+                if (targetSub) targetSub.innerText = "Target: 70 Hari";
+                handleKotobaSearch();
+                renderDayGrid();
+            }
+        }
+
+        function renderN4CatGrid() {
+            const n4Grid = document.getElementById("n4-kotoba-grid");
+            if (!n4Grid) return;
+            const completed = loadCompletedN4Cats();
+            n4Grid.innerHTML = "";
+            kotobaN4Categories.forEach(cat => {
+                const words = kotobaN4Data[cat.id] || [];
+                const isDone = completed.includes(cat.id);
+                const btn = document.createElement("button");
+                btn.className = isDone ? "n4-cat-btn completed" : "n4-cat-btn";
+                btn.innerHTML = `<span>${cat.id}. ${cat.name}</span><span class="n4-cat-meta">${isDone ? '<span class="n4-cat-done">✔</span>' : ''}<span class="n4-cat-count">${words.length} Kata</span></span>`;
+                btn.onclick = () => openKotobaPreview('N4_' + cat.id);
+                n4Grid.appendChild(btn);
+            });
+            const progEl = document.getElementById("kotoba-progress-text");
+            if (progEl) progEl.innerText = `Tuntas (N4): ${completed.length} / ${kotobaN4Categories.length} Kategori`;
+        }
         const KOTOBA_BELUM_KEY = "belajar_jepang_belum_words_v1";
 
         function loadBelumWords() {
@@ -4189,10 +5133,13 @@
         }
 
         function resetKotobaProgress() {
-            try {
-                localStorage.removeItem(KOTOBA_STORAGE_KEY);
-            } catch (e) {}
-            renderDayGrid();
+            if (activeKotobaMode === 'N4') {
+                try { localStorage.removeItem(KOTOBA_N4_STORAGE_KEY); } catch (e) {}
+                renderN4CatGrid();
+            } else {
+                try { localStorage.removeItem(KOTOBA_STORAGE_KEY); } catch (e) {}
+                renderDayGrid();
+            }
         }
 
         // BIKIN TOMBOL 70 HARI
@@ -4227,13 +5174,30 @@
 
             activeDay = dayNumber;
             const isBelumMode = (dayNumber === 'BELUM');
-            const words = isBelumMode ? getSortedBelumWords() : (kotobaData[dayNumber] || []);
+            const isN4Mode = (typeof dayNumber === 'string' && dayNumber.startsWith('N4_'));
+            let words = [];
+            let previewTitle = "";
+            if (isBelumMode) {
+                words = getSortedBelumWords();
+                previewTitle = "🔁 Belum Ingat — Daftar Kotoba";
+            } else if (isN4Mode) {
+                const catId = Number(dayNumber.replace('N4_', ''));
+                const catObj = kotobaN4Categories.find(c => c.id === catId);
+                words = kotobaN4Data[catId] || [];
+                previewTitle = catObj ? `N4 · ${catObj.id}. ${catObj.name}` : `Review N4`;
+            } else {
+                words = kotobaData[dayNumber] || [];
+                previewTitle = `Day ${dayNumber} — Daftar Kotoba`;
+            }
 
-            document.getElementById("preview-day-title").innerText = isBelumMode ? "🔁 Belum Ingat — Daftar Kotoba" : `Day ${dayNumber} — Daftar Kotoba`;
+            document.getElementById("preview-day-title").innerText = previewTitle;
             document.getElementById("preview-word-count").innerText = `${words.length} Kata`;
 
             const listEl = document.getElementById("kotoba-preview-list");
             listEl.innerHTML = "";
+            if (words.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center; padding: 28px 16px; color: #6B635B; font-size: 14px; background: #FAF6EE; border-radius: 14px; border: 1px dashed #C7BAA6;">Belum ada kosakata di kategori ini.</div>';
+            }
 
             words.forEach((item, idx) => {
                 const rawJa = item.ja;
@@ -4358,6 +5322,8 @@
 
         function startSesi(dayNumber) {
             const isBelumMode = (dayNumber === 'BELUM');
+            const isN4Mode = (typeof dayNumber === 'string' && dayNumber.startsWith('N4_'));
+            let sessionTitle = `Day ${dayNumber}`;
             if (isBelumMode) {
                 const belumList = getSortedBelumWords();
                 if (belumList.length === 0) {
@@ -4365,6 +5331,17 @@
                     return;
                 }
                 currentQueue = belumList.map(w => ({ ja: w.ja, id: w.id, note: w.note || "", _sourceDay: w.day || 0 }));
+                sessionTitle = "🔁 Belum Ingat (Semua Day)";
+            } else if (isN4Mode) {
+                const catId = Number(dayNumber.replace('N4_', ''));
+                const list = kotobaN4Data[catId] || [];
+                if (list.length === 0) {
+                    alert("Belum ada kosakata di kategori ini.");
+                    return;
+                }
+                const catObj = kotobaN4Categories.find(c => c.id === catId);
+                currentQueue = [...list];
+                sessionTitle = catObj ? `N4 · ${catObj.id}. ${catObj.name}` : `Review N4`;
             } else {
                 currentQueue = [...kotobaData[dayNumber]];
             }
@@ -4380,7 +5357,7 @@
 
             hideAllViews();
             document.getElementById("flashcard").classList.remove("is-flipped");
-            document.getElementById("current-day-title").innerText = isBelumMode ? "🔁 Belum Ingat (Semua Day)" : `Day ${dayNumber}`;
+            document.getElementById("current-day-title").innerText = sessionTitle;
             document.getElementById("flashcard-view").style.display = "flex";
             document.getElementById("controls").style.display = "flex";
             document.getElementById("autoplay-panel").style.display = "inline-flex";
@@ -4423,15 +5400,22 @@
                     showToast("Sesi pengulangan untuk kata yang 'Belum' diingat!");
                 } else {
                     stopAutoPlay();
-                    if (activeDay !== 'BELUM') {
+                    const isN4Done = (typeof activeDay === 'string' && activeDay.startsWith('N4_'));
+                    let doneMsg = `Day ${activeDay} Tuntas!`;
+                    if (activeDay === 'BELUM') {
+                        doneMsg = "Review Belum Ingat Tuntas!";
+                    } else if (isN4Done) {
+                        const catId = Number(activeDay.replace('N4_', ''));
+                        saveCompletedN4Cat(catId);
+                        renderN4CatGrid();
+                        const catObj = kotobaN4Categories.find(c => c.id === catId);
+                        doneMsg = catObj ? `${catObj.name} Tuntas!` : "Review N4 Tuntas!";
+                    } else {
                         saveCompletedDay(activeDay);
                         renderDayGrid();
-        updateBelumBadge();
                     }
                     document.getElementById("card-front").innerText = "🎉 Selesai!";
-                    document.getElementById("card-back").innerHTML = activeDay === 'BELUM'
-                        ? `<div class="arti-indo">Review Belum Ingat Tuntas!</div>`
-                        : `<div class="arti-indo">Day ${activeDay} Tuntas!</div>`;
+                    document.getElementById("card-back").innerHTML = `<div class="arti-indo">${doneMsg}</div>`;
                     document.getElementById("status-text").innerText = "Semua kosakata berhasil dihafal!";
                     document.getElementById("controls").style.display = "none";
                     document.getElementById("autoplay-panel").style.display = "none";
@@ -4516,7 +5500,7 @@
             stopAutoPlay();
             if (currentIndex >= currentQueue.length) return;
             const currentWord = currentQueue[currentIndex];
-            const srcDay = activeDay === 'BELUM' ? (currentWord._sourceDay || 0) : activeDay;
+            const srcDay = activeDay === 'BELUM' ? (currentWord._sourceDay || 0) : (typeof activeDay === 'string' && activeDay.startsWith('N4_') ? 0 : activeDay);
             recordBelumWord(currentWord, srcDay);
             historyStack.push({ word: currentWord, status: 'belum' });
             reviewQueue.push(currentWord);
@@ -4721,7 +5705,7 @@
             const lockEl = document.getElementById("lock-screen");
             if (!lockEl) return;
             try {
-                if (sessionStorage.getItem(LOCK_SESSION_KEY) === "1") {
+                if (localStorage.getItem(LOCK_SESSION_KEY) === "1") {
                     lockEl.style.display = "none";
                     return;
                 }
@@ -4736,7 +5720,7 @@
             const val = input ? input.value : "";
             const utf8Val = unescape(encodeURIComponent(val));
             if (sha256(utf8Val) === LOCK_HASH) {
-                try { sessionStorage.setItem(LOCK_SESSION_KEY, "1"); } catch (err) {}
+                try { localStorage.setItem(LOCK_SESSION_KEY, "1"); } catch (err) {}
                 document.getElementById("lock-screen").style.display = "none";
                 if (input) input.value = "";
                 if (errEl) errEl.innerText = "";
